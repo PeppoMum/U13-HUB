@@ -5521,7 +5521,7 @@ function xNachweis(pid){
 function xNotizen(wer){
   const W=794,H=1123,M=28,TOPF=92,TOPN=56,BOT=H-M-14,LH=12,TW=W-2*M-16;
   const P=D.spieler.filter((p)=>p.name),isTeam=(n)=>!n.pid||n.pid==="team";
-  const NA=D.notizen.filter((n)=>n.ort!=="start"&&n.art!=="beobachtung"),srt=(a,b)=>(b.datum||"").localeCompare(a.datum||"")||String(b.id).localeCompare(String(a.id));
+  const NA=D.notizen.slice(),srt=(a,b)=>(b.datum||"").localeCompare(a.datum||"")||String(b.id).localeCompare(String(a.id));
   const groups=[];
   if(wer==="alle"||wer==="team"){const L=NA.filter(isTeam).sort(srt);if(L.length)groups.push({t:"Team (übergeordnet)",L})}
   if(wer!=="team")P.filter((p)=>wer==="alle"||p.id===wer).forEach((p)=>{const L=NA.filter((n)=>n.pid===p.id).sort(srt);if(L.length)groups.push({t:p.vorname+" "+p.name,L})});
@@ -5530,8 +5530,8 @@ function xNotizen(wer){
   /* Zeilen vorberechnen: Gruppenkopf, Notizkopf (Datum, Art, Kategorie), Text */
   const blocks=[];
   groups.forEach((g)=>{blocks.push({k:"g",t:g.t,n:g.L.length,h:30});
-    g.L.forEach((n)=>{const tag=[n.art==="ziel"?"Entwicklungsziel":"Notiz",(n.pid&&n.pid!=="team"&&n.sichtbar)?"im Profil sichtbar":(n.pid&&n.pid!=="team"?"intern":""),n.autor?"von "+n.autor:""].filter(Boolean).join(" · "),lines=xwrap(rtPlain(n.text||""),TW,9.5);
-      blocks.push({k:"n",d:n.datum,tag,lines,h:18+lines.length*LH+10,ziel:n.art==="ziel"})})});
+    g.L.forEach((n)=>{const ob=n.art==="beobachtung",tag=[n.art==="ziel"?"Entwicklungsziel":ob?"Beobachtung":"Notiz",ob?(n.anlass||"Allgemein"):"",ob?(n.pid&&n.pid!=="team"?"intern":""):(n.pid&&n.pid!=="team"&&n.sichtbar)?"im Profil sichtbar":(n.pid&&n.pid!=="team"?"intern":""),n.ort==="start"?"Startseite":"",ob&&n.zus?"zusammengefasst":"",n.aus?"ausgeblendet":"",n.autor?"von "+n.autor:""].filter(Boolean).join(" · "),lines=xwrap(rtPlain(n.text||""),TW,9.5);
+      blocks.push({k:"n",d:n.datum,tag,lines,h:18+lines.length*LH+10,ziel:n.art==="ziel",ob})})});
   const pages=[];let pg=[],y=TOPF;
   blocks.forEach((b,i)=>{let need=b.h;if(b.k==="g"){const nx=blocks[i+1];need+=nx?Math.min(nx.h,60):0}
     if(y+need>BOT&&pg.length){pages.push(pg);pg=[];y=TOPN}
@@ -5546,7 +5546,7 @@ function xNotizen(wer){
     if(!total)s.t(M,TOPF+20,"Noch keine Notizen vorhanden.",11,XC.mu);
     list.forEach((o)=>{const b=o.b,y0=o.y;
       if(b.k==="g"){s.t(M,y0+20,b.t,13,XC.tx,{b:1});s.t(W-M,y0+20,b.n+(b.n===1?" Eintrag":" Einträge"),9,XC.mu,{an:"end"});s.l(M,y0+26,W-M,y0+26,XC.ln,1.2);return}
-      s.r(M,y0+2,3,b.h-8,b.ziel?XC.o:XC.ac,1.5);
+      s.r(M,y0+2,3,b.h-8,b.ziel?XC.o:b.ob?XC.p:XC.ac,1.5);
       s.t(M+14,y0+13,dlong(b.d||""),9.5,XC.tx,{b:1});s.t(M+14+xtw(dlong(b.d||""),9.5,1)+10,y0+13,b.tag,8.5,XC.mu);
       b.lines.forEach((ln,j)=>s.t(M+14,y0+28+j*LH,ln,9.5,XC.tx));
     });
