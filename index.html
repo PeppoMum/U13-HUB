@@ -3501,8 +3501,8 @@ setInterval(()=>{tick().catch(()=>{})},2500);
 </script><script>/* Eigentraining: eigene Trainingspläne (eine Datei je Plan, PDF oder Bild, dazu freiwillig ein Video) hochladen und pro Spieler freigeben.
    Stufen sind optional und nur Namen: sie stehen im Plan selbst beschrieben, der Spieler bekommt immer dieselbe Datei.
    Trainer: Reiter „Training“ → Umschalter „Eigentraining“ (Pläne, Freigaben, Stufen-Anfragen), kurz im Profil, Anfragen auf der Startseite.
-   Freigabe: Spieler, Plan, Stufe, Zeitraum (nur innerhalb der Saison) und Wunschtage. Liegt an einem Wunschtag ein Termin der Mannschaft,
-   rutscht das Eigentraining auf den nächsten freien Tag derselben Woche (nicht auf einen anderen Wunschtag); ist keiner frei, fällt es aus.
+   Freigabe: Spieler, Plan, Stufe, Zeitraum (nur innerhalb der Saison) und Wunschtage. Das Eigentraining steht immer an den
+   Wunschtagen, auch wenn dort ein Termin der Mannschaft liegt (Phil 08.12.).
    Spielerlink: Karte in der Übersicht („PDF öffnen“, „Video ansehen“), Einträge im Terminplan, „Ich möchte in Stufe …“ mit Rückfrage und
    freiwilliger Begründung (geht über den Feedback-Eingang, der Trainer sagt Ja oder Nein; Phil 13.11.).
    Daten: etplan (Pläne), etzu (Freigaben), etdatei (verschlüsselte Datei in Teilen, nur Trainer). Im Link steht nur der eigene Plan mit dem
@@ -3536,16 +3536,12 @@ const inSt=(n)=>/^stufe\b/i.test(n)?"in "+n:"in die nächste Stufe („"+n+"“)
 /* ---------- Saison und Termine ---------- */
 function season(){const y=parseInt(String((typeof D!=="undefined"&&D.config&&D.config.saison)||""),10),t=tdy(),y0=y||(+t.slice(5,7)>=7?+t.slice(0,4):+t.slice(0,4)-1);return[y0+"-07-01",(y0+1)+"-06-30"]}
 ET.season=season;
-/* Tage eines Plans: je Woche die Wunschtage; liegt dort ein Termin (alles außer Ferien), der nächste freie Tag bis Sonntag,
-   der kein anderer Wunschtag ist. Nur innerhalb von Zeitraum und Saison. days = Terminplan wie im Link ({datum:[Einträge]}). */
-ET.dates=(z,days)=>{
+/* Tage eines Plans: je Woche die Wunschtage, egal ob dort ein Termin liegt. Nur innerhalb von Zeitraum und Saison. */
+ET.dates=(z)=>{
   const[s0,e0]=season(),from=z.von&&z.von>s0?z.von:s0,to=z.bis&&z.bis<e0?z.bis:e0,W=[...new Set((z.tage||[]).map(Number))].filter((x)=>x>=1&&x<=7).sort(),out=[];
   if(!W.length||from>to)return out;
-  const busy=(d)=>((days||{})[d]||[]).some((o)=>o&&o.ty!=="Ferien");
-  for(let m=mon(from);m<=to;m=add(m,7)){const wish=W.map((w)=>add(m,w-1)),su=add(m,6),used=new Set();
-    wish.forEach((w0)=>{if(w0<from||w0>to)return;for(let c=w0;c<=su&&c<=to;c=add(c,1)){if(busy(c)||used.has(c)||(c!==w0&&wish.includes(c)))continue;used.add(c);out.push(c);break}})}
+  for(let m=mon(from);m<=to;m=add(m,7))W.forEach((w)=>{const d=add(m,w-1);if(d>=from&&d<=to)out.push(d)});
   return out.sort()};
-const daysNow=()=>{try{return typeof planSnap==="function"?planSnap().days:{}}catch(e){return{}}};
 
 /* ---------- Für die Spielerlinks ---------- */
 const liveZu=(z)=>{const[s0]=season();return(!z.bis||z.bis>=tdy())&&(!z.bis||z.bis>=s0)};
@@ -3553,7 +3549,7 @@ const liveZu=(z)=>{const[s0]=season();return(!z.bis||z.bis>=tdy())&&(!z.bis||z.b
 ET.pkg=(pid,days,files)=>!ET.on()?[]:ET.zu.filter((z)=>z.pid===pid&&liveZu(z)).map((z)=>{const p=ET.plans.find((x)=>x.id===z.plan);if(!p||!p.f||!p.f.id)return null;
   const n=nS(p),c=Math.min(Math.max(+z.st||0,0),n-1);
   const vd=p.v&&p.v.id?p.v:null;if(files){files[p.f.id]=p.f;if(vd)files[vd.id]=vd}
-  return{i:z.id,t:p.titel||"Eigentraining",h:p.hinweis||"",f:{id:p.f.id,k:p.f.k,n:p.f.name||"",t:p.f.typ||""},...(vd?{vf:{id:vd.id,k:vd.k,n:vd.name||"",t:vd.typ||""}}:{}),s:Array.from({length:n},(_,i)=>n>1?stName(p,i):""),c,v:z.von||"",b:z.bis||"",w:(z.tage||[]).slice().sort(),d:ET.dates(z,days),ab:z.ab||null}}).filter(Boolean);
+  return{i:z.id,t:p.titel||"Eigentraining",h:p.hinweis||"",f:{id:p.f.id,k:p.f.k,n:p.f.name||"",t:p.f.typ||""},...(vd?{vf:{id:vd.id,k:vd.k,n:vd.name||"",t:vd.typ||""}}:{}),s:Array.from({length:n},(_,i)=>n>1?stName(p,i):""),c,v:z.von||"",b:z.bis||"",w:(z.tage||[]).slice().sort(),d:ET.dates(z),ab:z.ab||null}}).filter(Boolean);
 /* Fingerabdruck: ändert sich, wenn Pläne oder Freigaben sich ändern */
 ET.sig=()=>JSON.stringify([ET.plans.map((p)=>[p.id,p.titel,p.hinweis||"",p.f&&p.f.id,p.v&&p.v.id||"",(p.stufen||[]).map((s)=>s.n||"")]).sort(),ET.zu.map((z)=>[z.id,z.pid,z.plan,z.st,z.von,z.bis,z.tage,z.ab]).sort()]);
 /* verschlüsselte Datei aus der Datenbank (in Teilen), einmal je Sitzung */
@@ -3656,10 +3652,10 @@ ET.show=()=>{if(typeof go==="function")go("t");setMode("et")};
 function render(){
   const w=document.getElementById("etw");if(!w||w.hidden)return;
   const a=document.activeElement;if(a&&w.contains(a)&&a.matches("input[type=text],textarea")&&!UI.force)return;UI.force=false;
-  const ed=canEdit(),req=ET.requests(),days=daysNow(),t=tdy(),[s0,e0]=season();
+  const ed=canEdit(),req=ET.requests(),t=tdy(),[s0,e0]=season();
   const zs=ET.zu.slice().sort((x,y)=>pName(x.pid).localeCompare(pName(y.pid),"de")||(x.von||"").localeCompare(y.von||""));
   const cur=zs.filter((z)=>!z.bis||z.bis>=t),old=zs.filter((z)=>z.bis&&z.bis<t);
-  const zRow=(z)=>{const p=ET.plans.find((x)=>x.id===z.plan),n=p?nS(p):0,c=Math.min(+z.st||0,Math.max(n-1,0)),nx=ET.dates(z,days).find((d)=>d>=t);
+  const zRow=(z)=>{const p=ET.plans.find((x)=>x.id===z.plan),n=p?nS(p):0,c=Math.min(+z.st||0,Math.max(n-1,0)),nx=ET.dates(z).find((d)=>d>=t);
     return'<div class="et-row" data-zid="'+E(z.id)+'"><div class="et-m"><b>'+E(pName(z.pid))+"</b> · "+E(p?p.titel:"(Plan gelöscht)")
       +(p&&n>1?(ed?' · <select data-etst="'+E(z.id)+'" aria-label="Stufe">'+p.stufen.map((s,i)=>'<option value="'+i+'"'+(i===c?" selected":"")+">"+E(stName(p,i))+"</option>").join("")+"</select>":" · "+E(stName(p,c))):"")
       +'<div class="note">'+E(dmy(z.von))+" – "+E(dmy(z.bis))+" · "+E(tageTxt(z.tage))+(nx?" · Nächstes Mal: "+E(dsh(nx)):z.bis&&z.bis<t?" · beendet":"")+"</div></div>"
@@ -3670,7 +3666,7 @@ function render(){
       +'<div class="note"><button type="button" class="rm" data-etv="'+E(p.id)+'" style="text-decoration:underline;color:var(--ac);display:inline;padding-left:0">Plan ansehen</button>'+(p.v&&p.v.id?' · <button type="button" class="rm" data-etvv="'+E(p.id)+'" style="text-decoration:underline;color:var(--ac);display:inline;padding-left:0">Video ansehen</button>':"")+' · '+(nz?nz+(nz===1?" Spieler":" Spieler"):"noch niemandem freigegeben")+"</div></div>"
       +(ed?'<button class="btn" data-etpe="'+E(p.id)+'">Bearbeiten</button><button class="btn" data-etpd="'+E(p.id)+'">'+(UI.arm==="p"+p.id?(nz?"Plan und "+nz+" Freigabe(n) löschen?":"Wirklich löschen?"):"Löschen")+"</button>":"")+"</div>"};
   w.innerHTML=(req.length?'<div class="card"><h3>Anfragen für eine neue Stufe</h3>'+reqRows(req)+'<p class="note" style="margin:8px 0 0">Bei „Ja“ bekommt der Spieler sofort die neue Stufe, bei „Nein“ bleibt alles, wie es ist. Bei „Ja“ bekommt er eine kurze Antwort im Link, bei „Nein“ nur eine Benachrichtigung, außer du schreibst etwas dazu.</p></div>':"")
-    +'<div class="card"><h3>Freigaben</h3><p class="note" style="margin-top:0">Wer welchen Plan macht. Die Tage erscheinen nur im Terminplan dieses Spielers. Ist an einem Wunschtag ein Termin, rutscht das Eigentraining auf den nächsten freien Tag derselben Woche.</p>'
+    +'<div class="card"><h3>Freigaben</h3>'
     +(ed&&!UI.zf?'<div class="bar" style="margin:0 0 6px"><button class="btn" data-etzn style="background:var(--ac);color:#fff;border-color:var(--ac)"'+(ET.plans.length?"":" disabled")+">＋ Plan freigeben</button>"+(ET.plans.length?"":'<span class="note">Zuerst unten einen Plan hochladen.</span>')+"</div>":"")
     +(UI.zf?zForm():"")
     +(cur.length?cur.map(zRow).join(""):'<p class="note">Noch keine Freigaben.</p>')
@@ -3803,9 +3799,9 @@ function startRows(){
 function profCard(){
   const pn=document.getElementById("pnt"),old=document.getElementById("petc");if(old)old.remove();if(!ET.on())return;
   if(!pn||window.__PUB||typeof PID==="undefined"||!PID)return;
-  const t=tdy(),L=ET.zu.filter((z)=>z.pid===PID&&(!z.bis||z.bis>=t));if(!L.length)return;const days=daysNow();
+  const t=tdy(),L=ET.zu.filter((z)=>z.pid===PID&&(!z.bis||z.bis>=t));if(!L.length)return;
   const c=document.createElement("div");c.className="card trnonly";c.id="petc";
-  c.innerHTML="<h3>Eigentraining</h3>"+L.map((z)=>{const p=ET.plans.find((x)=>x.id===z.plan);if(!p)return"";const n=nS(p),nx=ET.dates(z,days).find((d)=>d>=t);
+  c.innerHTML="<h3>Eigentraining</h3>"+L.map((z)=>{const p=ET.plans.find((x)=>x.id===z.plan);if(!p)return"";const n=nS(p),nx=ET.dates(z).find((d)=>d>=t);
     return'<div class="row"><span><b>'+E(p.titel)+"</b>"+(n>1?" · "+E(stName(p,Math.min(+z.st||0,n-1)))+" von "+n:"")+'<br><span class="note">'+E(tageTxt(z.tage))+" · bis "+E(dmy(z.bis))+(nx?" · Nächstes Mal: "+E(dsh(nx)):"")+"</span></span></div>"}).join("")+'<div class="bar" style="margin:8px 0 0"><button class="btn" data-etgo>Zum Eigentraining</button></div>';
   const host=pn.closest(".card")||pn;host.insertAdjacentElement("beforebegin",c)}
 
@@ -7367,6 +7363,7 @@ const kindOf=(fn,kind)=>{const o=window[fn];if(typeof o!=="function")return;wind
 </script><script>/* ---------- Kalender-Abgleich: Termine -> eigener Google-Kalender (erscheint in Apple Kalender) ---------- */
 const GC_TZ="Europe/Berlin",GC_API="https://www.googleapis.com/calendar/v3",GC_SCOPE="https://www.googleapis.com/auth/calendar.app.created";
 const gcLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){return""}};
+let gcNoAuto=false;const gcNet=()=>!!window.__gcFake||navigator.onLine!==false;
 let gcPv=null,gcBusy=false,gcPend=false,gcTk=null,gcTkExp=0,gcFail="",gcInfo=null,gcClient=null,gcClientId="";
 const gcP=()=>{if(window.__gcP)return window.__gcP;if(!gcPv){try{gcPv=JSON.parse(gcLs("u13gc")||"{}")}catch(e){gcPv={}}}return gcPv};
 function gcSet(patch,noSave){const p={...gcP(),...patch};window.__gcP=p;gcPv=p;gcLs("u13gc",JSON.stringify(p));if(!noSave&&window.__dzSavePrefs)try{window.__dzSavePrefs()}catch(e){}return p}
@@ -7491,10 +7488,12 @@ async function gcPool(tasks,n){let i=0,err=null;await Promise.all(Array.from({le
 async function gcSync(inter){
   if(gcBusy||window.__gcOff)return;
   const P=gcP();if(!P.on||(!P.cid&&!window.__gcFake))return;
+  /* Ohne Internet nicht abgleichen und Google nicht fragen; sobald wieder Netz da ist, geht es von selbst weiter */
+  if(!gcNet()){gcPend=false;gcRender();return}
   gcBusy=true;gcPend=false;gcRender("Abgleich läuft …");const wd=setTimeout(()=>{if(gcBusy){gcBusy=false;gcFail="Zeitüberschreitung beim Abgleich. Tippe auf „Jetzt abgleichen“.";gcRender()}},180000);
   try{
     if(!window.__gcFake&&!gcGisOk()){await gcLoadGis();gcPend=true;return}
-    try{await gcTok(inter)}catch(e){if(/popup|gis/.test(e.message)&&!inter){gcPend=true;gcFail="";gcRender();return}throw e}
+    try{await gcTok(inter)}catch(e){if(/popup|gis/.test(e.message)&&!inter){gcPend=true;gcFail="";gcRender();return}if(inter)gcNoAuto=true;throw e}
     await gcTravelAll();
     const cal=await gcCal(),want=gcBuild(),have=await gcList(cal),wm={};
     want.forEach((w)=>wm[w.id]=w);
@@ -7525,22 +7524,26 @@ function gcRender(busyTx){
   if(!st)return;
   let tx="";
   if(busyTx)tx=busyTx;
+  else if(P.on&&!gcNet())tx="Kein Internet. Der Kalender wird abgeglichen, sobald wieder Netz da ist.";
   else if(gcFail)tx="Fehler: "+gcFail;
   else if(!P.on)tx="Nicht verbunden. Trage unten die Client-ID ein und tippe auf „Mit Google verbinden“.";
+  else if(gcPend&&gcNoAuto)tx="Es gibt Änderungen. Tippe auf „Jetzt abgleichen“, dann wird der Kalender abgeglichen.";
   else if(gcPend)tx="Es gibt Änderungen. Tippe kurz irgendwo in der App, dann wird der Kalender abgeglichen (Google fragt ggf. kurz nach).";
   else{let i=gcInfo;if(!i){try{i=JSON.parse(gcLs("u13gcinfo")||"null")}catch(e){}}
     tx=i?"Verbunden. Zuletzt abgeglichen: "+new Date(i.t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" Uhr · "+i.n+" Termine ("+i.c+" neu, "+i.u+" geändert, "+i.d+" entfernt)":"Verbunden. Noch nicht abgeglichen."}
   st.textContent=tx}
 async function gcTick(){
   const P=gcP();if(!P.on||gcBusy||window.__RO||window.__VIEWER||window.__ROLE==="lesen"||window.__ROLE==="scout"||!window.__WEB_BASE&&!window.__gcFake||typeof D==="undefined"||!D.spiele)return;
-  if(gcPend)return;
+  if(gcPend||!gcNet())return;
   let ch=false;if(P.home){ch=await gcTravelAll()}
   const fp=gcFp(gcBuild());if(ch||fp!==gcLs("u13gcfp"))gcSync(false)}
 window.__gcOnPrefs=()=>{gcPv=null;gcRender()};
 window.gcDebug={build:gcBuild,sync:gcSync,fz:gcFz,set:gcSet,p:gcP,tick:gcTick,travel:gcTravelAll};
-document.addEventListener("pointerup",()=>{if(gcPend&&!gcBusy)gcSync(true)},true);
+document.addEventListener("pointerup",()=>{if(gcPend&&!gcBusy&&!gcNoAuto&&gcNet())gcSync(true)},true);
+window.addEventListener("online",()=>{gcRender();setTimeout(()=>{try{gcTick()}catch(e){}},1500)});
+window.addEventListener("offline",()=>{gcRender()});
 document.addEventListener("click",(e)=>{
-  const t=e.target&&e.target.closest?e.target.closest("[data-gc]"):null;if(!t)return;const a=t.dataset.gc;
+  const t=e.target&&e.target.closest?e.target.closest("[data-gc]"):null;if(!t)return;const a=t.dataset.gc;gcNoAuto=false;
   if(a==="conn"){const cid=(q("gccid").value||"").trim(),home=(q("gchome").value||"").trim();
     if(!cid&&!window.__gcFake){gcFail="Bitte zuerst die Client-ID eintragen (Anleitung unten).";gcRender();return}
     gcFail="";gcSet({cid,home,on:1});gcLs("u13gcfp","");gcLs("u13gcok","");gcSync(true)}

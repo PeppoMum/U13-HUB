@@ -199,30 +199,55 @@ const wrap=()=>({collection:(n)=>colW(fs.collection(n)),doc:(p)=>docW(fs.doc(p))
 
 /* Zugang nur zu einer Kaderplanung: die Person darf die Einstellungen nicht lesen, nur ihren eigenen Eintrag in der Zugangsliste */
 async function kplanRole(u){try{const me=await fs.doc("trainer/"+String((u&&u.email)||"").toLowerCase()).get();return!!(me.exists&&/^plan(lesen|bearb)$/.test((me.data()||{}).rolle||""))}catch(e){return false}}
+/* Wächter für den Start (Phil 08.12.: App blieb bei „Verbinde …“ / „Daten werden geladen …“ hängen, nur ein Neustart half).
+   Bekannte Safari-Schwäche: der Gerätespeicher (IndexedDB) antwortet manchmal nicht, dann warten Anmeldung und Datenbank ewig.
+   Hängt der Start 20 s (nur sichtbare Zeit, nicht während Anmeldefenster/Fehlermeldung): Seite selbst neu laden, höchstens 2-mal
+   in 3 Minuten, beim 2. Mal ohne Gerätespeicher (wenn Internet da ist). Hilft das nicht: Hinweis oben zum Antippen. */
+const WD="u13wd";let wdStep="",wdOff=false;
+const wdGet=()=>{try{const o=JSON.parse(sessionStorage.getItem(WD)||"{}");return Date.now()-(o.t||0)<18e4?o:{n:0}}catch(e){return{n:0}}};
+const wdNoPers=()=>wdGet().n>=2&&navigator.onLine!==false;
+const wdReady=()=>{try{return typeof D!=="undefined"&&!!D&&!!D.ready}catch(e){return false}};
+function wdStart(){
+  let vis=0;
+  const iv=setInterval(()=>{
+    if(wdReady()){clearInterval(iv);try{sessionStorage.removeItem(WD)}catch(e){}return}
+    if(wdOff){clearInterval(iv);return}
+    const st=document.getElementById("st");
+    if(ov||(st&&/\berr\b/.test(st.className))){vis=0;return}
+    if(document.hidden||++vis<20)return;
+    clearInterval(iv);
+    const o=wdGet();try{console.warn("Start hängt bei: "+wdStep)}catch(e){}
+    if((o.n|0)<2){try{sessionStorage.setItem(WD,JSON.stringify({n:(o.n|0)+1,t:o.t||Date.now(),s:wdStep}))}catch(e){}location.reload();return}
+    if(st){st.textContent="Verbindung hängt – hier tippen";st.title="Neu laden ("+wdStep+")";st.className="pill err";st.style.cursor="pointer";
+      st.onclick=()=>{try{sessionStorage.removeItem(WD)}catch(e){}location.reload()}}
+  },1000);
+}
 async function start(){
-  if(!cfgOk()){showSetup();return new Promise(()=>{})}
+  if(!cfgOk()){showSetup();{wdOff=true;return new Promise(()=>{})}}
+  if(!window.__DEMO)wdStart();wdStep="bausteine";
   try{
     for(const f of["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"])await loadScript(SDK+f);
-  }catch(e){overlay('<div class="ms er">Die Firebase-Bausteine konnten nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.</div>');return new Promise(()=>{})}
-  fb=window.firebase;fb.initializeApp(CFG);auth=fb.auth();fs=fb.firestore();
+  }catch(e){overlay('<div class="ms er">Die Firebase-Bausteine konnten nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.</div>');{wdOff=true;return new Promise(()=>{})}}
+  fb=window.firebase;fb.initializeApp(CFG);auth=fb.auth();fs=fb.firestore();wdStep="speicher";
   if(SHARED){try{await auth.setPersistence(fb.auth.Auth.Persistence.SESSION)}catch(e){}try{await fs.clearPersistence()}catch(e){}}
-  else{try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}
-  let u=await firstUser();
+  else if(!wdNoPers()){try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}
+  wdStep="anmeldung";let u=await firstUser();
   if(!u){await showLogin();u=auth.currentUser}
   if(needsVerify(u)){try{await u.reload()}catch(e){}u=auth.currentUser;if(needsVerify(u)){await showVerify(u);u=auth.currentUser}}
   /* Zugriffstest; bei leerer Datenbank ein Grundgerüst anlegen, damit die Sicherung eingespielt werden kann */
+  wdStep="zugriff";
   try{
     const c=await fs.doc("config/main").get();
     if(!c.exists){await fs.doc("config/main").set({saison:"2026/27"})}
   }catch(e){
     if(e&&/permission|denied|insufficient/i.test(String(e.code)+" "+String(e.message))&&!(await kplanRole(u))){
       /* Kein Trainer: hat die Person ein Konto für Spieler/Eltern (verknüpft oder Anfrage offen), geht es zu ihrer Ansicht */
-      if(await kontoHas()){location.replace(location.pathname+location.search+"#konto");setTimeout(()=>location.reload(),50);return new Promise(()=>{})}
-      showDenied(u&&u.email);return new Promise(()=>{})}
+      if(await kontoHas()){location.replace(location.pathname+location.search+"#konto");setTimeout(()=>location.reload(),50);{wdOff=true;return new Promise(()=>{})}}
+      showDenied(u&&u.email);{wdOff=true;return new Promise(()=>{})}}
     /* offline: weiter, die Daten kommen aus dem Gerätespeicher */
   }
   hideOverlay();addSignOut();window.__webFs=fs;
-  await afterLogin();
+  wdStep="rolle";await afterLogin();wdStep="daten";
   return wrap();
 }
 /* ---------- Nach der Anmeldung: Rolle, Scouting-Schlüssel, Zugangsliste ---------- */
