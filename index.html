@@ -1238,7 +1238,7 @@ function gTwin(force){
 function gTwInit(){const c=$("#gtwc");if(!c||!c.checked)return;const d=+$("#gtwd").value||0,sz=+$("#gtws").value||12,rows=[...document.querySelectorAll("#gpl tr[data-p]")],
   P=rows.filter((r)=>r.querySelector(".gs").value==="k").map((r)=>D.spieler.find((p)=>p.id===r.dataset.p)).filter(Boolean),m=d>0?equalMin(P,d,{form:"Twin",sz}):{};
   rows.forEach((r)=>{const i=r.querySelector(".gtw");if(i&&i.value!==""&&Math.abs((+i.value)-(m[r.dataset.p]||0))>.06)i.dataset.man="1"});gTwSum()}
-function gCalc(){
+function gCalc(){if(!$("#gdu"))return;
   const d=+$("#gdu").value||0;let sum=0;
   document.querySelectorAll("#gpl tr[data-p]").forEach((r)=>{const m=r.querySelector(".gm"),v=+m.value||0;sum+=v;const fv=r.querySelector(".gf"),fit=fv&&fv.value!==""?+fv.value:null,cp=fit!=null?Math.min(d,Math.max(fit,v)):d,over=d>0&&v>d;r.querySelector(".ga").textContent=m.value&&cp?pc(v/cp)+(fit!=null&&cp<d?" †":""):"";r.querySelector(".ga").className="ga"+(over?" warn":"");m.classList.toggle("warn",over)});
   $("#gsum").textContent=mn(sum)+" Min.";
@@ -4843,7 +4843,8 @@ function renderStart(){
     if(trT&&alive(trEnd))T.push(tile("Training heute"+(trT.beginn?" · "+trT.beginn+" Uhr":""),aT?aT.f+" + "+aT.g:"–",aT?"Feldspieler + Torhüter · "+(aT.k?aT.k+" Kreisauswahl":"keine Kreisauswahl")+" · "+(aT.tot-aT.c)+" nicht dabei"+(aT.tot<act.length?" · "+(act.length-aT.tot)+" ohne Eintrag":""):"Anwesenheit noch nicht eingetragen",trX(trT),t));
     D.spiele.filter((g)=>g.datum===t&&alive(gEnd(g))).sort((x,y)=>x.nr-y.nr).forEach((g)=>{/* Aufstellung noch nicht mit dem Spiel abgeglichen: dort „Nicht dabei“ zählt nicht zum Kader. Antippen öffnet den Spieltag. */const A=window.__ST&&window.__ST[g.id]&&window.__ST[g.id].a,AX=A&&!A.gm&&Array.isArray(A.x)?new Set(A.x.filter((id)=>!(A.s||[]).some((s)=>s&&s.id===id))):null,E=AX?act:act.filter((p)=>g.spieler&&g.spieler[p.id]),ka=AX?act.filter((p)=>!AX.has(p.id)):E.filter((p)=>g.spieler[p.id].status==="k"),tw=ka.filter((p)=>twOf(p)).length,nd=E.length-ka.length,hgo=(x)=>x.replace('class="card kpi htile"','class="card kpi htile" data-lv="'+esc(g.id)+'" role="button" title="Antippen: Spieltag öffnen"').replace('margin-bottom:8px"','margin-bottom:8px;cursor:pointer"');
       T.push(hgo(tile2("Spiel heute · "+(g.art||"Spiel")+(g.gegner?" gegen "+g.gegner:""),E.length?(ka.length-tw)+" + "+tw:"–",E.length?"Feldspieler + Torhüter im Kader · "+nd+" nicht dabei"+(E.length<act.length?" · "+(act.length-E.length)+" ohne Eintrag":""):"Kader noch nicht eingetragen")))});
-    D.spiele.filter((g)=>g.datum===t).sort((x,y)=>x.nr-y.nr).forEach((g)=>{const ev=(D.events||[]).find((e)=>e.spielId===g.id)||(D.events||[]).find((e)=>e.datum===g.datum&&isGameTyp(e.typ)&&hmM(e.beginn)!=null),k=ev?hmM(ev.beginn):null;const run0=g.live&&g.live.clk&&g.live.clk.run;if(k==null){T.push(tile2("Spieltag · Spiel "+g.nr+(g.gegner?" gegen "+g.gegner:""),"Heute",run0?"Die Uhr läuft – hier geht es zurück zur Erfassung":"Aufstellung, Ansprache und Skizzen vorbereiten, Spielzeit live erfassen",'<div class="hbtn"><button class="btn" data-lv="'+g.id+'" style="background:var(--ac);color:#fff;border-color:var(--ac)"><i class=sy data-sy=spieltag></i> '+(run0?"Zurück zum Spieltag":"Zum Spieltag")+"</button>"+'<button class="btn" data-lv="'+g.id+'" data-lvt="l"><i class=sy data-sy=uhr></i> Live-Spielzeit</button></div>'));return}const n=nowM();
+    D.spiele.filter((g)=>g.datum===t).sort((x,y)=>x.nr-y.nr).forEach((g)=>{if(typeof tuIs==="function"&&tuIs(g)){/* Turnier heute: nächstes Spiel, Bilanz, Eintragen */const r=tuStand(g),S=(g.tu&&g.tu.sp)||[],nx=r.next>=0?S[r.next]:null;
+      T.push(tile2((/leistungsvergleich/i.test(g.art||"")?"Leistungsvergleich":"Turnier")+" heute · "+(g.gegner||g.art||""),nx?"Spiel "+(r.next+1)+(nx.g?" · "+nx.g:"")+(nx.z?" · "+nx.z+" Uhr":""):r.fertig?r.t+":"+r.gt:"Heute",r.fertig?r.s+(r.s===1?" Sieg · ":" Siege · ")+r.u+" Unentschieden · "+r.n+(r.n===1?" Niederlage":" Niederlagen")+" · Tore "+r.t+":"+r.gt:"Noch kein Ergebnis",'<div class="hbtn"><button class="btn" data-og="'+g.id+'" style="background:var(--ac);color:#fff;border-color:var(--ac)">Eintragen</button><button class="btn" data-lv="'+g.id+'"><i class=sy data-sy=spieltag></i> Zum Spieltag</button></div>'));return}const ev=(D.events||[]).find((e)=>e.spielId===g.id)||(D.events||[]).find((e)=>e.datum===g.datum&&isGameTyp(e.typ)&&hmM(e.beginn)!=null),k=ev?hmM(ev.beginn):null;const run0=g.live&&g.live.clk&&g.live.clk.run;if(k==null){T.push(tile2("Spieltag · Spiel "+g.nr+(g.gegner?" gegen "+g.gegner:""),"Heute",run0?"Die Uhr läuft – hier geht es zurück zur Erfassung":"Aufstellung, Ansprache und Skizzen vorbereiten, Spielzeit live erfassen",'<div class="hbtn"><button class="btn" data-lv="'+g.id+'" style="background:var(--ac);color:#fff;border-color:var(--ac)"><i class=sy data-sy=spieltag></i> '+(run0?"Zurück zum Spieltag":"Zum Spieltag")+"</button>"+'<button class="btn" data-lv="'+g.id+'" data-lvt="l"><i class=sy data-sy=uhr></i> Live-Spielzeit</button></div>'));return}const n=nowM();
       if(n<k-120){nextHide=nextHide==null?k-120-n:Math.min(nextHide,k-120-n);return}if(n>k+90)return;nextHide=nextHide==null?k+90-n:Math.min(nextHide,k+90-n);
       const run=g.live&&g.live.clk&&g.live.clk.run;T.push(tile2("Spieltag · Spiel "+g.nr+(g.gegner?" gegen "+g.gegner:""),"Anstoß "+ev.beginn+" Uhr",run?"Die Uhr läuft – hier geht es zurück zur Erfassung":(n<k?"Anstoß in "+(Math.ceil(k-n)>=60?Math.floor(Math.ceil(k-n)/60)+" Std. "+Math.ceil(k-n)%60+" Min.":Math.ceil(k-n)+" Min.")+" · Aufstellung, Ansprache und Skizzen vorbereiten":"Aufstellung, Wechsel und Minuten live erfassen"),'<div class="hbtn"><button class="btn" data-lv="'+g.id+'" style="background:var(--ac);color:#fff;border-color:var(--ac)"><i class=sy data-sy=spieltag></i> '+(run?"Zurück zum Spieltag":"Zum Spieltag")+"</button>"+'<button class="btn" data-lv="'+g.id+'" data-lvt="l"><i class=sy data-sy=uhr></i> Live-Spielzeit</button></div>'))});
     h.innerHTML=T.join("")}}
@@ -4856,7 +4857,7 @@ function renderStart(){
   D.spiele.filter((g)=>g.wertung&&(g.tore==null||g.gt==null)&&g.datum&&erFaellig(g)).forEach((g)=>todo.push('<div class="row"><span>Spiel '+g.nr+" · "+esc(g.gegner)+' – Ergebnis fehlt</span><button class="rm" data-og="'+g.id+'">öffnen</button></div>'));
   if(erW!=null)window.__erT=setTimeout(()=>{typeof renderStart==="function"&&renderStart()},Math.ceil(erW*60000)+1000);
   all.filter((e)=>e.typ==="Training"&&e.datum<t&&e.datum>=addD(t,-14)&&!D.trainings.some((x)=>x.datum===e.datum)).forEach((e)=>todo.push('<div class="row"><span>Training '+esc(ddm(e.datum))+' – Anwesenheit fehlt</span><button class="rm" data-go="t">öffnen</button></div>'));
-  D.spiele.filter((g)=>g.datum&&g.dauer>0&&!U13.zeitErfasst(g)).forEach((g)=>{const ev=(D.events||[]).find((e)=>e.spielId===g.id)||(D.events||[]).find((e)=>e.datum===g.datum&&isGameTyp(e.typ)&&e.beginn),ko=new Date(g.datum+"T"+(ev&&/^\d{1,2}:\d{2}/.test(ev.beginn||"")?String(ev.beginn).slice(0,5).padStart(5,"0"):"00:00")+":00");if(Date.now()>=ko.getTime()+864e5)todo.push('<div class="row"><span>Spiel '+g.nr+" · "+esc(g.gegner)+' – Spielminuten der Spieler fehlen (sonst zählt das Spiel nicht in der Statistik)</span><button class="rm" data-og="'+g.id+'">öffnen</button></div>')});
+  D.spiele.filter((g)=>g.datum&&g.dauer>0&&!U13.zeitErfasst(g)&&!(g.tu&&g.tu.mo==="dabei")).forEach((g)=>{const ev=(D.events||[]).find((e)=>e.spielId===g.id)||(D.events||[]).find((e)=>e.datum===g.datum&&isGameTyp(e.typ)&&e.beginn),ko=new Date(g.datum+"T"+(ev&&/^\d{1,2}:\d{2}/.test(ev.beginn||"")?String(ev.beginn).slice(0,5).padStart(5,"0"):"00:00")+":00");if(Date.now()>=ko.getTime()+864e5)todo.push('<div class="row"><span>Spiel '+g.nr+" · "+esc(g.gegner)+' – Spielminuten der Spieler fehlen (sonst zählt das Spiel nicht in der Statistik)</span><button class="rm" data-og="'+g.id+'">öffnen</button></div>')});
   D.spiele.filter((g)=>!g.art).forEach((g)=>todo.push('<div class="row"><span>Spiel '+g.nr+" · "+esc(g.gegner)+' – Spielart fehlt</span><button class="rm" data-go="g">öffnen</button></div>'));
   {/* Erinnerung: seit einem Monat keine Notiz zu einem Spieler */
     const dd=(d)=>Math.round((parseD(t)-parseD(d))/864e5),ds=[].concat(D.trainings.map((x)=>x.datum),D.spiele.map((g)=>g.datum)).filter((d)=>d&&d<=t).sort(),ersterTag=ds[0]||null;
@@ -5318,6 +5319,259 @@ document.addEventListener("click",(e)=>{const b=e.target.closest&&e.target.close
   +".lx-wk{display:flex;gap:8px;flex-wrap:wrap}.lx-wk .btn.on{background:var(--acs);color:var(--ac);border-color:var(--ac);font-weight:600}"
   +".lx-pv{margin:0;padding:12px 14px;display:grid;gap:6px}.lx-ds{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}.lx-ds>span{display:inline-flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap}"
   +".qa-btns.lx-btns{justify-content:space-between}.lx-big{min-height:42px}";document.head.appendChild(st)}
+</script><script>/* ---------- Neu anlegen: ein Fenster für Spiel, Turnier, Leistungsvergleich, Training (einmal oder Serie), Teamevent und Sonstiges ----------
+   Öffnet sich aus Termine („＋ Termin“, „Serie“) und aus Spiele („＋ Neu anlegen“). Bearbeiten bestehender Termine bleibt im bisherigen Fenster.
+   Turnier-Fenster: Turniere und Leistungsvergleiche (Spielart mit „Turnier“, „Cup“ oder „Leistungsvergleich“ im Namen) öffnen unter Spiele
+   ein eigenes Fenster mit den einzelnen Spielen, Ergebnissen, Bilanz, Platz, Kader und Spielzeit (Nur dabei | Gesamt | Je Spiel).
+   Gespeichert wird wie bisher EIN Spiel (games) mit Termin (events); neu ist nur das Feld tu = {sp:[{g,z,t,gt}], mo:"dabei"|"gesamt"|"je", min, pl}.
+   Spieler und Eltern sehen weiter einen Termin, nichts ändert sich dort. */
+(function(){
+const $q=(s,r)=>(r||document).querySelector(s),$a=(s,r)=>[...(r||document).querySelectorAll(s)];
+const TUR=/turnier|cup|leistungsvergleich/i;
+const tuArt=(n)=>TUR.test(String(n||""));
+/* Ist das Spiel ein Turnier oder Leistungsvergleich? */
+const tuIs=(g)=>!!g&&(!!g.tu||tuArt(g.art));
+window.tuIs=tuIs;
+const pri=' style="background:var(--ac);color:#fff;border-color:var(--ac)"';
+const ICO={spiel:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>',
+  turnier:'<path d="M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  lv:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  training:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+  event:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 8 0"/>',
+  sonst:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'};
+const svg=(k)=>'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+"</svg>";
+const CSS='#anlw .nan-box{gap:0}#anlw .nanh{display:flex;align-items:center;gap:10px;margin-bottom:14px}#anlw .nanh h3{flex:1;min-width:0}'
+ +'#anlw .nantl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:560px){#anlw .nantl{grid-template-columns:repeat(2,minmax(0,1fr))}}'
+ +'#anlw .nant{height:112px;font-size:15px;font-weight:600;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;white-space:normal;line-height:1.2;text-align:center}#anlw .nant svg{color:var(--mu)}#anlw .nant.nanh1 svg{color:var(--ac)}'
+ +'#anlw .nansec{font-weight:700;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}'
+ +'#anlw .nanr{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}#anlw .nanr>label{flex:1 1 200px;min-width:0}#anlw .nanr>label.nanfx{flex:0 0 auto}#anlw .nanr>label input,#anlw .nanr>label select{width:100%;box-sizing:border-box}'
+ +'#anlw .nanft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}#anlw .nanft .note{flex:1;min-width:0}#anlw .nanseg{display:inline-flex;flex-wrap:wrap}'
+ +'#anlw .nanchip{display:inline-flex;align-items:center;gap:8px;cursor:default}#anlw .nanchip button{border:0;background:none;color:var(--mu);font:inherit;cursor:pointer;padding:0 2px}'
+ +'#anlw .nanwd{display:flex;flex-wrap:wrap;gap:8px}#anlw .nanwd .btn{width:52px;justify-content:center}'
+ +'#gd .tuz{width:84px}#gd .tun{width:58px;text-align:center;padding-left:4px;padding-right:4px}#gd .tujm{width:58px}#gd .tum{width:84px}'
+ +'#gd .tubil{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:6px 0 10px}#gd .tulive{border:2px solid var(--ac)}'
+ +'#gd .tulg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin:10px 0 4px;text-align:center}'
+ +'#gd .tulg .btn{width:44px;padding:0;font-size:22px;justify-content:center}#gd .tulg input{width:56px;height:52px;font-size:26px;font-weight:700;text-align:center;padding:0}'
+ +'#gd .tulgb{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}#gd .tuat{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:var(--o,#e07b1a);color:#fff;font-size:12px;font-weight:600;font-style:normal}'
+ +'#gd #tusp,#gd #tukd{width:auto;min-width:0}#gd #tusp th,#gd #tukd th,#gd #tusp td,#gd #tukd td{text-align:left;padding-right:14px}#gd #tusp td:first-child,#gd #tukd td:first-child,#gd #tusp th:first-child,#gd #tukd th:first-child{text-align:center}#gd #tusp td,#gd #tukd td{vertical-align:middle}#gd .tux{border:0;background:none;color:var(--mu);font:inherit;cursor:pointer;padding:4px 8px}'
+ +'@media(max-width:760px){#gd .tuzc{display:none}#gd #tusp .tugg{width:100%;min-width:0}#gd #tusp{width:100%}#gd .tun{width:44px}#gd .tujm{width:46px}}';
+{const s=document.createElement("style");s.id="nancss";s.textContent=CSS;document.head.appendChild(s)}
+
+/* ---------- Hilfen ---------- */
+const lbl=(l,inner,fix)=>'<label class="note'+(fix?" nanfx":"")+'">'+l+"<br>"+inner+"</label>";
+const inp=(id,v,o)=>{o=o||{};return'<input id="'+id+'"'+(o.t?' type="'+o.t+'"':"")+(o.w?' style="width:'+o.w+'px"':"")+(o.ph?' placeholder="'+esc(o.ph)+'"':"")+(o.x||"")+' value="'+esc(v==null?"":v)+'" autocomplete="off">'};
+const sec=(t)=>'<div class="nansec">'+t+"</div>";
+const row=(...a)=>'<div class="nanr">'+a.join("")+"</div>";
+const segH=(k,L,on)=>'<div class="seg nanseg" data-nseg="'+k+'">'+L.map((x)=>'<button type="button" data-v="'+esc(x[0])+'"'+(x[0]===on?' class="on" aria-pressed="true"':' aria-pressed="false"')+">"+esc(x[1])+"</button>").join("")+"</div>";
+const segV=(k)=>{const b=$q('#anlw [data-nseg="'+k+'"] button.on');return b?b.dataset.v:""};
+const val=(id)=>{const e=document.getElementById(id);return e?String(e.value||"").trim():""};
+const newEid=()=>"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const artOf=(n)=>arten().find((a)=>a.name===n)||{};
+const spielArten=()=>arten().filter((a)=>!tuArt(a.name)).map((a)=>a.name);
+const lvArt=()=>(arten().find((a)=>/leistungsvergleich/i.test(a.name))||{}).name||"";
+const isHalle=(a)=>/halle/i.test((a.name||"")+" "+(a.form||""));
+const turArt=(halle)=>{const T=arten().filter((a)=>tuArt(a.name)&&!/leistungsvergleich/i.test(a.name)),m=T.find((a)=>isHalle(a)===!!halle)||T[0];return m?m.name:""};
+const lastTr=()=>(D.events||[]).filter((e)=>e.typ==="Training"&&e.beginn).sort((a,b)=>a.datum<b.datum?1:-1)[0]||{};
+const d0=()=>{const t=today();return typeof mMonth!=="undefined"&&mMonth&&mMonth!==t.slice(0,7)&&!$q("#g:not([hidden])")?mMonth+"-01":t};
+const WKN=[[1,"Mo"],[2,"Di"],[3,"Mi"],[4,"Do"],[5,"Fr"],[6,"Sa"],[0,"So"]];
+/* Feiertage in NRW (Haltern) */
+const feiertage=(y)=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  const os=y+"-"+String(mo).padStart(2,"0")+"-"+String(da).padStart(2,"0"),o=(n)=>addD(os,n);
+  return[y+"-01-01",o(-2),o(1),y+"-05-01",o(39),o(50),o(60),y+"-10-03",y+"-11-01",y+"-12-25",y+"-12-26"]};
+const frei=(d)=>(D.events||[]).some((e)=>e.typ==="Ferien"&&e.datum<=d&&(e.bis||e.datum)>=d)||feiertage(+d.slice(0,4)).includes(d);
+/* Termine der Serie (ohne Tage, an denen es schon ein Training gibt) */
+const serTage=()=>{const von=val("na_von"),bis=val("na_bis"),W=$a("#na_wd .btn[aria-pressed=true]").map((b)=>+b.dataset.wd),fx=$q("#na_fer")&&$q("#na_fer").checked,L=[];
+  if(!von||!bis||bis<von||!W.length)return L;for(let d=von,k=0;d<=bis&&k<400;d=addD(d,1),k++){if(!W.includes(wday(d)))continue;if(fx&&frei(d))continue;if((D.events||[]).some((x)=>x.datum===d&&x.typ==="Training"))continue;L.push(d)}return L};
+
+/* ---------- Fenster ---------- */
+let K=null,GEG=[],FROM="m";
+const box=()=>{let w=$q("#anlw");if(!w){w=document.createElement("div");w.id="anlw";w.hidden=true;document.body.appendChild(w)}return w};
+function zu(){const w=$q("#anlw");if(w){w.hidden=true;w.innerHTML=""}K=null}
+function head(t){return'<div class="nanh"><h3 id="nanh">'+t+'</h3><button type="button" class="btn" data-nank="">‹ Art ändern</button></div>'}
+function foot(t){return'<div class="nanft"><span class="note" id="na_m"></span><button type="button" class="btn" id="na_c">Abbrechen</button><button type="button" class="btn" id="na_ok"'+pri+">"+esc(t)+"</button></div>"}
+function kacheln(){const T=[["spiel","Spiel",spielArten().length],["turnier","Turnier",turArt(false)||turArt(true)],["lv","Leistungs\u00advergleich",lvArt()],["training","Training",1],["event","Teamevent",1],["sonst","Sonstiges",1]].filter((x)=>x[2]);
+  return'<h3 id="nanh" style="margin:0 0 16px">Was möchtest du anlegen?</h3><div class="nantl">'+T.map((x,i)=>'<button type="button" class="btn nant'+(i<3&&x[0]!=="training"?" nanh1":"")+'" data-nank="'+x[0]+'">'+svg(x[0])+"<span>"+x[1]+"</span></button>").join("")+'</div><div class="nanft" style="justify-content:flex-end"><button type="button" class="btn" id="na_c">Abbrechen</button></div>'}
+const dat=(id,v)=>lbl("Datum",inp(id,v,{t:"date",x:saisonMM()}),1);
+const zeit=(id,l,v)=>lbl(l,inp(id,v,{t:"time",w:110}),1);
+const ort=(v)=>lbl("Ort / Adresse",inp("na_ort",v,{ph:"z. B. Sportplatz, Straße, Ort"}));
+function formular(k){
+  const d=d0(),lt=lastTr();
+  if(k==="spiel"){const A=spielArten(),a0=A.includes("Meisterschaft")?"Meisterschaft":A[0],a=artOf(a0);
+    return head("Neues Spiel")+row(lbl("Gegner",inp("na_geg","",{ph:"z. B. SV Lüdinghausen"})))
+      +'<div class="nanr" style="margin-top:12px">'+segH("ha",[["H","Heim"],["A","Auswärts"]],"H")+(A.length>1?segH("art",A.map((x)=>[x,x]),a0):"")+"</div>"
+      +sec("Wann")+row(dat("na_dat",d),zeit("na_tr","Treffen",""),zeit("na_be","Anstoß",""))
+      +sec("Wo")+row(ort(""))
+      +'<div style="margin-top:16px"><button type="button" class="btn" id="na_mehr" aria-expanded="false">Mehr Angaben ›</button></div>'
+      +'<div id="na_mb" hidden>'+row(lbl("Spielform",'<select id="na_fo">'+forms().map((f)=>'<option value="'+esc(f.kuerzel)+'"'+(f.kuerzel===(a.form||"")?" selected":"")+">"+esc(f.kuerzel)+"</option>").join("")+"</select>",1),lbl("Spielzeit (Min.)",inp("na_da",artDauer(a)||"",{t:"number",w:110,x:' min="1" step="1"'}),1))+"</div>"
+      +foot("Spiel anlegen")}
+  if(k==="turnier"||k==="lv"){const m=+d.slice(5,7),hal=k==="turnier"&&!!turArt(true)&&[11,12,1,2,3].includes(m),a=artOf(k==="lv"?lvArt():turArt(hal)),dm=+a.dauer>0&&+a.dauer<=30?+a.dauer:12;
+    return head(k==="lv"?"Neuer Leistungsvergleich":"Neues Turnier")
+      +'<div class="nanr">'+lbl("Name",inp("na_nam","",{ph:k==="lv"?"z. B. Leistungsvergleich Marl":"z. B. Hallenturnier Dülmen"}))+(k==="turnier"&&turArt(true)&&turArt(false)&&turArt(true)!==turArt(false)?segH("fh",[["F","Feld"],["H","Halle"]],hal?"H":"F"):"")+"</div>"
+      +sec("Wann &amp; Wo")+row(dat("na_dat",d),zeit("na_tr","Treffen",""),zeit("na_be","Beginn",""),zeit("na_en","Ende",""),ort(""))
+      +sec("Gegner")+'<div class="nanr" id="na_gl">'+chips()+"</div>"
+      +sec("Spielzeit")+'<div class="nanr">'+lbl("Minuten je Spiel",inp("na_min",dm,{t:"number",w:120,x:' min="1" step="1"'}),1)+segH("mo",[["dabei","Nur dabei"],["gesamt","Gesamt"],["je","Je Spiel"]],"dabei")+"</div>"
+      +foot(k==="lv"?"Leistungsvergleich anlegen":"Turnier anlegen")}
+  if(k==="training"||k==="serie"){const ser=k==="serie";
+    return head("Neues Training")+'<div style="margin-bottom:4px">'+segH("tm",[["1","Einmal"],["s","Serie"]],ser?"s":"1")+"</div>"
+      +(ser?sec("Wochentage")+'<div class="nanwd" id="na_wd">'+WKN.map((w)=>{const on=[1,3,5].includes(w[0]);return'<button type="button" class="btn" data-wd="'+w[0]+'" aria-pressed="'+on+'"'+(on?pri:"")+">"+w[1]+"</button>"}).join("")+"</div>"
+        +sec("Zeitraum &amp; Uhrzeit")+row(lbl("von",inp("na_von",today(),{t:"date",x:saisonMM()}),1),lbl("bis",inp("na_bis","",{t:"date",x:saisonMM()}),1),zeit("na_be","Beginn",lt.beginn||"17:00"),zeit("na_en","Ende",lt.ende||"18:30"))
+        +sec("Wo")+row(ort(lt.ort||""))
+        +'<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="na_fer" checked> Ferien und Feiertage auslassen</label>'
+        +foot("Trainings anlegen")
+      :sec("Wann &amp; Wo")+row(dat("na_dat",d),zeit("na_be","Beginn",lt.beginn||""),zeit("na_en","Ende",lt.ende||""),ort(lt.ort||""))
+        +sec("Inhalt (nur Trainer)")+row(lbl("Schwerpunkt",inp("na_sp","",{ph:"z. B. Passspiel"})),lbl("Detail",inp("na_de","",{ph:"z. B. Doppelpass im Dreieck"})))
+        +foot("Training anlegen"))}
+  if(k==="event")return head("Neues Teamevent")+row(lbl("Titel",inp("na_tit","",{ph:"z. B. Weihnachtsfeier, Kinobesuch"})))
+      +sec("Wann &amp; Wo")+row(dat("na_dat",d),zeit("na_tr","Treffen",""),zeit("na_be","Beginn",""),zeit("na_en","Ende",""),ort(""))+foot("Teamevent anlegen");
+  return head("Neuer Termin")+'<div style="margin-bottom:4px">'+segH("so",[["Sonstiges","Sonstiges"],["Ferien","Ferien"],["Hinweis","Hinweis"]],"Sonstiges")+"</div>"
+    +row(lbl("Titel",inp("na_tit","",{ph:"z. B. Elternabend"})))
+    +sec("Wann &amp; Wo")+row(dat("na_dat",d),lbl("bis (optional)",inp("na_bis","",{t:"date",x:saisonMM()}),1),zeit("na_be","Beginn",""),zeit("na_en","Ende",""),ort(""))+foot("Termin anlegen")}
+function chips(){return GEG.map((n,i)=>'<span class="btn nanchip">'+esc(n)+'<button type="button" data-nchx="'+i+'" aria-label="'+esc(n)+' entfernen">✕</button></span>').join("")+'<input id="na_gin" placeholder="＋ Gegner eintippen" autocomplete="off" style="flex:1 1 180px;min-width:160px">'}
+function gegAdd(){const i=$q("#na_gin");if(!i)return;String(i.value||"").split(/[,;\n]/).map((x)=>x.trim()).filter(Boolean).forEach((n)=>{if(!GEG.includes(n))GEG.push(n.slice(0,60))});i.value="";$q("#na_gl").innerHTML=chips();$q("#na_gin").focus()}
+function serZahl(){const b=$q("#na_ok");if(!b||K!=="serie")return;const n=serTage().length;b.textContent=n?n+(n===1?" Training anlegen":" Trainings anlegen"):"Trainings anlegen"}
+function zeig(k){K=k;const w=box();if(k!=="turnier"&&k!=="lv")GEG=[];
+  w.innerHTML='<div class="qa-bg" data-nanx></div><div class="qa-box med-box nan-box" role="dialog" aria-modal="true" aria-labelledby="nanh">'+(k?formular(k):kacheln())+"</div>";
+  medShow("#anlw");serZahl();const f=$q("#anlw .nan-box");if(f)f.scrollTop=0;
+  const e=$q(k==="spiel"?"#na_geg":k==="turnier"||k==="lv"?"#na_nam":k==="event"||k==="sonst"?"#na_tit":"#anlw [data-nank]");if(e&&innerWidth>760)try{e.focus()}catch(x){}}
+/* Öffnen: ohne Art die Kacheln, sonst gleich das Formular (z. B. "serie") */
+function neuAnlegen(k){GEG=[];FROM=$q("#g:not([hidden])")?"g":"m";["#med","#mse"].forEach((q)=>{const x=$q(q);if(x)x.hidden=true});zeig(k||null)}
+window.neuAnlegen=neuAnlegen;
+function fertig(txt,dat){zu();setSt(txt,"ok");if(dat&&typeof mMonth!=="undefined")mMonth=dat.slice(0,7);try{renderTermine()}catch(e){}try{renderGames()}catch(e){}}
+function speichern(){
+  const m=$q("#na_m"),msg=(t)=>{if(m){m.textContent=t;m.className="note warn"}};
+  if(K==="serie"){const von=val("na_von"),bis=val("na_bis");
+    if(!von||!bis||bis<von)return msg("Bitte einen gültigen Zeitraum wählen.");
+    if(!inSaison(von)||!inSaison(bis))return msg(saisonMsg());
+    if(!$a("#na_wd .btn[aria-pressed=true]").length)return msg("Bitte mindestens einen Wochentag wählen.");
+    const L=serTage();if(!L.length)return msg("In diesem Zeitraum gibt es keinen freien Tag.");
+    const sid="s"+Date.now().toString(36);L.forEach((d)=>{const id="e"+d.replace(/-/g,"")+Math.random().toString(36).slice(2,6),o={id,datum:d,bis:null,typ:"Training",gegner:"",ha:"",titel:"",treffen:"",beginn:val("na_be"),ende:val("na_en"),zeit:"",ort:val("na_ort"),schwerpunkt:"",detail:"",eltern:true,serie:sid};syncEv(o,{});save("events",id,o)});
+    return fertig(L.length+(L.length===1?" Training angelegt":" Trainings angelegt"),L[0])}
+  const d=val("na_dat"),bis=val("na_bis");if(!d)return msg("Bitte ein Datum wählen.");
+  if(!inSaison(d)||(bis>d&&!inSaison(bis)))return msg(saisonMsg());
+  const id=newEid(),o={id,datum:d,bis:null,typ:"",gegner:"",ha:"",titel:"",treffen:val("na_tr"),beginn:val("na_be"),ende:val("na_en"),zeit:"",ort:val("na_ort"),schwerpunkt:"",detail:"",eltern:true};
+  let txt="Termin angelegt",tu=null;
+  if(K==="spiel"){o.typ=segV("art")||spielArten()[0];o.gegner=val("na_geg");o.ha=segV("ha")||"H";o.ende="";
+    if($q("#na_mb")&&!$q("#na_mb").hidden){o.form=val("na_fo");o.dauer=Math.round(+val("na_da"))||0}
+    txt="Spiel angelegt"}
+  else if(K==="turnier"||K==="lv"){gegAdd();o.typ=K==="lv"?lvArt():turArt(segV("fh")?segV("fh")==="H":false)||turArt(true);o.gegner=val("na_nam")||(K==="lv"?"Leistungsvergleich":"Turnier");
+    const mi=Math.max(1,Math.round(+val("na_min"))||12);tu={sp:GEG.map((n)=>({g:n,z:"",t:null,gt:null})),mo:segV("mo")||"dabei",min:mi,pl:null};o.dauer=mi*Math.max(1,GEG.length);txt=(K==="lv"?"Leistungsvergleich":"Turnier")+" angelegt"}
+  else if(K==="training"){o.typ="Training";o.treffen="";o.schwerpunkt=val("na_sp");o.detail=val("na_de");txt="Training angelegt"}
+  else if(K==="event"){o.typ="Teamevent";o.titel=val("na_tit");txt="Teamevent angelegt"}
+  else{o.typ=segV("so")||"Sonstiges";o.titel=val("na_tit");o.bis=bis&&bis>d?bis:null;o.treffen=""}
+  if(!o.typ)return msg("Diese Art gibt es in den Einstellungen nicht.");
+  syncEv(o,{});
+  if(tu&&o.spielId){const g=D.spiele.find((x)=>x.id===o.spielId);if(g){const n={...g,tu};save("games",g.id,n);Object.assign(g,n)}}
+  delete o.form;delete o.dauer;save("events",id,o);fertig(txt,d);
+}
+{const a=$q("#mnew"),b=$q("#mser"),c=$q("#ng");if(a)a.onclick=()=>neuAnlegen();if(b)b.onclick=()=>neuAnlegen("serie");if(c){c.onclick=()=>neuAnlegen();c.textContent="＋ Neu anlegen"}}
+box().addEventListener("click",(e)=>{const t=e.target;
+  if(t.closest("[data-nanx]")||t.id==="na_c"){zu();return}
+  const k=t.closest("[data-nank]");if(k){zeig(k.dataset.nank||null);return}
+  const sg=t.closest("[data-nseg] button");if(sg){const p=sg.parentNode;$a("button",p).forEach((b)=>{const on=b===sg;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+    if(p.dataset.nseg==="tm"){zeig(sg.dataset.v==="s"?"serie":"training");return}
+    if(p.dataset.nseg==="art"&&$q("#na_fo")){const a=artOf(sg.dataset.v);if(a.form)$q("#na_fo").value=a.form;const dd=artDauer(a);if(dd)$q("#na_da").value=dd}
+    return}
+  const wd=t.closest("#na_wd [data-wd]");if(wd){const on=wd.getAttribute("aria-pressed")!=="true";wd.setAttribute("aria-pressed",String(on));wd.setAttribute("style",on?"background:var(--ac);color:#fff;border-color:var(--ac)":"");serZahl();return}
+  const cx=t.closest("[data-nchx]");if(cx){GEG.splice(+cx.dataset.nchx,1);$q("#na_gl").innerHTML=chips();return}
+  if(t.id==="na_mehr"){const mb=$q("#na_mb");mb.hidden=!mb.hidden;t.setAttribute("aria-expanded",String(!mb.hidden));t.textContent=mb.hidden?"Mehr Angaben ›":"Weniger Angaben ‹";return}
+  if(t.id==="na_ok"){speichern();return}
+});
+box().addEventListener("keydown",(e)=>{if(e.target.id==="na_gin"&&(e.key==="Enter"||e.key===",")){e.preventDefault();gegAdd()}else if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"&&$q("#na_ok")){e.preventDefault();speichern()}});
+box().addEventListener("focusout",(e)=>{if(e.target.id==="na_gin"&&e.target.value.trim())setTimeout(()=>{const i=$q("#na_gin");if(i&&i.value.trim())gegAdd()},0)});
+box().addEventListener("input",()=>serZahl());box().addEventListener("change",()=>serZahl());
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape"){const w=$q("#anlw");if(w&&!w.hidden){zu();e.stopPropagation()}}},true);
+
+/* ---------- Turnier-Fenster ---------- */
+let TU=null,tuArm=false;
+const tuMob=()=>innerWidth<=760||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+const numV=(x)=>x===""||x==null||isNaN(+x)?null:Math.max(0,Math.round(+x));
+const evOf=(g)=>(D.events||[]).find((x)=>x.spielId===g.id)||{};
+/* Stand eines Turniers: Bilanz und nächstes offenes Spiel */
+function tuStand(g){const S=(g.tu&&g.tu.sp)||[],F=S.filter((s)=>s.t!=null&&s.gt!=null),r={s:0,u:0,n:0,t:0,gt:0,fertig:F.length,alle:S.length,next:-1};
+  F.forEach((s)=>{r.t+=s.t;r.gt+=s.gt;if(s.t>s.gt)r.s++;else if(s.t<s.gt)r.n++;else r.u++});r.next=S.findIndex((s)=>s.t==null||s.gt==null);return r}
+window.tuStand=tuStand;
+const modusVon=(g)=>g.tu&&g.tu.mo?g.tu.mo:(typeof U13!=="undefined"&&U13.zeitErfasst&&U13.zeitErfasst(g)?"gesamt":"dabei");
+function tuOpen(id){const g=D.spiele.find((x)=>x.id===id);if(!g)return;const ev=evOf(g);
+  TU={id:g.id,name:g.gegner||g.art||"Turnier",datum:g.datum,art:g.art,tr:ev.treffen||"",be:ev.beginn||"",en:ev.ende||"",ort:ev.ort||"",min:(g.tu&&g.tu.min)||(g.tu&&g.tu.sp&&g.tu.sp.length?Math.round(g.dauer/g.tu.sp.length):g.dauer)||12,mo:modusVon(g),pl:g.tu?g.tu.pl:null,
+    sp:((g.tu&&g.tu.sp)||[]).map((s)=>({...s})),spieler:JSON.parse(JSON.stringify(g.spieler||{}))};
+  if(!TU.sp.length&&g.tore!=null&&g.gt!=null&&!g.tu)TU.sp.push({g:"",z:"",t:g.tore,gt:g.gt});
+  if(!TU.sp.length)TU.sp.push({g:"",z:"",t:null,gt:null});
+  gOpen=g.id;gBase=mgBase("games",g.id);tuArm=false;$q("#gd").hidden=false;tuDraw();$q("#gd").scrollTop=0;if(innerWidth>760)$q("#gd").scrollIntoView({behavior:"smooth"})}
+window.tuOpen=tuOpen;
+/* Eingaben aus dem Fenster in TU übernehmen */
+function tuRead(){if(!TU||!$q("#tusp"))return;const V=(i)=>{const e=document.getElementById(i);return e?String(e.value||"").trim():""};
+  TU.name=V("tu_nam")||TU.name;TU.datum=V("tu_dt");TU.tr=V("tu_tr");TU.be=V("tu_be");TU.en=V("tu_en");TU.ort=V("tu_ort");TU.art=V("tu_ar")||TU.art;TU.min=Math.max(1,Math.round(+V("tu_min"))||TU.min||12);TU.pl=numV(V("tu_pl"))||null;
+  $a("#tusp tr[data-i]").forEach((r)=>{const s=TU.sp[+r.dataset.i];if(!s)return;s.g=r.querySelector(".tugg").value.trim();const z=r.querySelector(".tuz");if(z)s.z=z.value;s.t=numV(r.querySelector(".tut").value);s.gt=numV(r.querySelector(".tugt").value)});
+  $a("#tukd tr[data-p]").forEach((r)=>{const pid=r.dataset.p,st=r.querySelector(".tus").value,o=TU.spieler[pid]||{};if(!st){delete TU.spieler[pid];return}o.status=st;
+    if(st==="k"){if(TU.mo==="gesamt"){const m=r.querySelector(".tum");if(m)o.minuten=+m.value||0}else if(TU.mo==="je"){o.mj=$a(".tujm",r).map((x)=>x.value===""?null:+x.value||0);o.minuten=o.mj.reduce((a,b)=>a+(b||0),0)}}else{o.minuten=0}TU.spieler[pid]=o})}
+function bilH(){const r=tuStand({tu:{sp:TU.sp}}),n=Math.max(8,TU.sp.length+1);
+  return'<div class="tubil" id="tubil"><span><b style="color:var(--gr,#0B7A3B)">'+r.s+'</b> <span class="note">'+(r.s===1?"Sieg":"Siege")+'</span></span><span><b>'+r.u+'</b> <span class="note">Unentschieden</span></span><span><b style="color:var(--r)">'+r.n+'</b> <span class="note">'+(r.n===1?"Niederlage":"Niederlagen")+'</span></span><span><b>'+r.t+":"+r.gt+'</b> <span class="note">Tore</span></span><label class="note" style="display:flex;gap:6px;align-items:center">Platz <select id="tu_pl" style="width:76px"><option value="">–</option>'+Array.from({length:n},(x,i)=>'<option'+(TU.pl===i+1?" selected":"")+">"+(i+1)+"</option>").join("")+"</select></label></div>"}
+function liveH(){if(!tuMob())return"";const i=TU.sp.findIndex((s)=>s.t==null||s.gt==null);if(i<0)return"";const s=TU.sp[i],geg=s.g||"Gegner";
+  const side=(k,l)=>'<div><div class="note">'+esc(l)+'</div><div class="tulgb"><button type="button" class="btn" data-tul="'+k+'.-1" aria-label="'+esc(l)+' minus">−</button><input id="tul_'+k+'" inputmode="numeric" value="'+(s[k]==null?0:s[k])+'" aria-label="Tore '+esc(l)+'"><button type="button" class="btn" data-tul="'+k+'.1" aria-label="'+esc(l)+' plus"'+pri+">+</button></div></div>";
+  return'<div class="card tulive" id="tulive" data-i="'+i+'" style="margin-top:14px"><div class="bar"><b style="font-size:16px">Spiel '+(i+1)+" · "+esc(geg)+'</b><span style="flex:1"></span><span class="note">'+esc(s.z||"")+'</span></div><div class="tulg">'+side("t","Wir")+'<b style="font-size:22px">:</b>'+side("gt",geg)+'</div><div class="bar" style="justify-content:flex-end"><button type="button" class="btn" id="tulok"'+pri+">Spiel beenden</button></div></div>"}
+function kaderH(){const P=active(),n=TU.sp.length,aus=window.__mdAus?window.__mdAus(TU.id):[];
+  const hd='<tr><th>#</th><th style="text-align:left">Spieler</th><th>Status</th>'+(TU.mo==="gesamt"?"<th>Minuten</th>":TU.mo==="je"?TU.sp.map((s,i)=>'<th title="'+esc(s.g||"")+'">Spiel '+(i+1)+"</th>").join("")+"<th>Summe</th>":"")+"</tr>";
+  const rows=P.map((p)=>{const e=TU.spieler[p.id]||{},st=e.status||"",k=st==="k";
+    let c="";if(TU.mo==="gesamt")c=k?'<td><input class="tum" type="number" min="0" step="0.5" value="'+(e.minuten?e.minuten:"")+'"></td>':"<td></td>";
+    else if(TU.mo==="je"){const mj=Array.isArray(e.mj)?e.mj:[];c=TU.sp.map((s,i)=>k?'<td><input class="tujm" type="number" min="0" step="0.5" value="'+(mj[i]!=null?mj[i]:"")+'"></td>':"<td></td>").join("")+'<td class="tusum">'+(k?mn(mj.reduce((a,b)=>a+(+b||0),0))+" Min.":"")+"</td>"}
+    return'<tr data-p="'+p.id+'"><td>'+esc(p.nr||"")+'</td><td style="text-align:left">'+esc(nm(p))+'</td><td><button type="button" class="s tus '+(st||"o")+'" value="'+esc(st)+'" style="width:38px;height:34px;line-height:34px;font-size:14px" title="Antippen: Status wechseln">'+(st==="t"?"a":st||"·")+"</button></td>"+c+"</tr>"}).join("");
+  const ar=aus.map((p)=>'<tr><td>'+esc(p.nr||"")+'</td><td style="text-align:left">'+esc(p.vorname+(p.name?" "+p.name[0]+".":""))+'<i class="tuat">Aushilfe'+(p.mt?" · "+esc(p.mt):"")+'</i></td><td><span class="s k" style="display:inline-block;width:38px;height:34px;line-height:34px;font-size:14px;text-align:center">k</span></td>'+(TU.mo==="gesamt"?"<td></td>":TU.mo==="je"?"<td></td>".repeat(n+1):"")+"</tr>").join("");
+  return'<div class="tw"><table id="tukd">'+hd+rows+ar+"</table></div>"}
+function tuDraw(){const g=D.spiele.find((x)=>x.id===TU.id)||{},TA=arten().filter((a)=>tuArt(a.name)||a.name===TU.art);
+  const pc=!tuMob()||innerWidth>760,t=esc(TU.name);
+  $q("#gd").innerHTML='<div class="gdh"><b>'+t+'</b><button class="btn" id="gdx" type="button" aria-label="Schließen" title="Schließen">✕</button></div>'
+   +'<div class="card" style="margin-top:14px"><div class="bar"><b class="gdt" style="font-size:16px">'+t+'</b><span style="flex:1"></span><button type="button" class="btn" data-lv="'+TU.id+'"><i class=sy data-sy=spieltag></i> Spieltag</button><button type="button" class="btn" id="tudel">'+(tuArm?"Wirklich löschen?":"Turnier löschen")+'</button><button type="button" class="btn" id="gcl">Schließen</button><button type="button" class="btn" id="tusv"'+pri+">Speichern</button></div>"
+   +'<div class="grid"><label class="note">Name<br><input id="tu_nam" value="'+t+'" style="width:220px" autocomplete="off"></label><label class="note">Datum<br><input type="date" id="tu_dt"'+saisonMM()+' value="'+esc(TU.datum)+'"></label><label class="note">Treffen<br><input type="time" id="tu_tr" value="'+esc(TU.tr)+'"></label><label class="note">Beginn<br><input type="time" id="tu_be" value="'+esc(TU.be)+'"></label><label class="note">Ende<br><input type="time" id="tu_en" value="'+esc(TU.en)+'"></label><label class="note">Ort / Adresse<br><input id="tu_ort" value="'+esc(TU.ort)+'" style="width:210px" autocomplete="off"></label><label class="note">Art<br><select id="tu_ar">'+TA.map((a)=>'<option'+(a.name===TU.art?" selected":"")+">"+esc(a.name)+"</option>").join("")+'</select></label><label class="note">Minuten je Spiel<br><input type="number" id="tu_min" min="1" step="1" value="'+esc(TU.min)+'" style="width:90px"></label></div><p class="note" id="tumsg" hidden></p></div>'
+   +liveH()
+   +'<div class="card" style="margin-top:14px"><div class="bar"><b style="font-size:16px">Spiele</b></div>'+bilH()
+   +'<div class="tw"><table id="tusp"><tr><th>#</th><th style="text-align:left">Gegner</th><th class="tuzc">Anstoß</th><th>Ergebnis</th><th></th></tr>'
+   +TU.sp.map((s,i)=>'<tr data-i="'+i+'"><td>'+(i+1)+'</td><td style="text-align:left"><input class="tugg" value="'+esc(s.g||"")+'" placeholder="Gegner" style="width:'+(pc?240:150)+'px" autocomplete="off"></td><td class="tuzc"><input class="tuz" type="time" value="'+esc(s.z||"")+'"></td><td style="white-space:nowrap"><input class="tun tut" inputmode="numeric" value="'+(s.t==null?"":s.t)+'" aria-label="Tore Spiel '+(i+1)+'"> : <input class="tun tugt" inputmode="numeric" value="'+(s.gt==null?"":s.gt)+'" aria-label="Gegentore Spiel '+(i+1)+'"></td><td><button type="button" class="tux" data-tux="'+i+'" aria-label="Spiel '+(i+1)+' entfernen" title="Spiel entfernen">✕</button></td></tr>').join("")
+   +'</table></div><div class="bar" style="margin-top:10px"><button type="button" class="btn" id="tuadd">＋ Spiel</button></div></div>'
+   +'<div class="card" style="margin-top:14px"><div class="bar"><b style="font-size:16px">Kader</b><span style="flex:1"></span>'+'<div class="seg" id="tumo">'+[["dabei","Nur dabei"],["gesamt","Gesamt"],["je","Je Spiel"]].map((x)=>'<button type="button" data-mo="'+x[0]+'"'+(TU.mo===x[0]?' class="on" aria-pressed="true"':' aria-pressed="false"')+">"+x[1]+"</button>").join("")+"</div></div>"
+   +kaderH()+'<div class="bar" style="margin-top:10px"><button type="button" class="btn" id="tuaus" data-lv="'+TU.id+'" data-lvt="a">＋ Aushilfe</button></div></div>';
+  void g}
+function tuBil(){const b=$q("#tubil");if(!b)return;tuRead();const pl=$q("#tu_pl"),v=pl?pl.value:"";b.outerHTML=bilH();if(v&&$q("#tu_pl"))$q("#tu_pl").value=v}
+function tuSave(close){tuRead();const msg=(t)=>{const m=$q("#tumsg");if(m){m.hidden=false;m.textContent=t;m.className="note warn"}return false};
+  if(!TU.datum)return msg("Bitte ein Datum angeben.");if(!inSaison(TU.datum))return msg(saisonMsg());
+  const old=D.spiele.find((x)=>x.id===TU.id);if(!old){zuTu();return true}
+  const sp=TU.sp.filter((s)=>s.g||s.t!=null||s.gt!=null||s.z),n=Math.max(1,sp.length),dauer=TU.min*n,S={};
+  Object.entries(TU.spieler).forEach(([pid,e])=>{if(!e||!e.status)return;const o={status:e.status,minuten:0};if(e.status==="k"){if(TU.mo==="gesamt")o.minuten=+e.minuten||0;else if(TU.mo==="je"){o.mj=(e.mj||[]).slice(0,TU.sp.length);o.minuten=o.mj.reduce((a,b)=>a+(+b||0),0)}if(e.fit!=null)o.fit=e.fit}else if(e.mk)o.mk=e.mk;S[pid]=o});
+  if(Object.values(S).some((v)=>v.minuten>dauer))return msg("Bei einigen Spielern sind die Minuten größer als die ganze Spielzeit des Turniers ("+dauer+" Min.).");
+  if(TU.mo==="je"&&Object.values(S).some((v)=>(v.mj||[]).some((m)=>m>TU.min)))return msg("Bei einigen Spielern sind die Minuten größer als ein Spiel ("+TU.min+" Min.).");
+  const F=sp.filter((s)=>s.t!=null&&s.gt!=null),a=artOf(TU.art);
+  const g={...old,datum:TU.datum,gegner:TU.name,art:TU.art,dauer,tore:F.length?F.reduce((x,s)=>x+s.t,0):null,gt:F.length?F.reduce((x,s)=>x+s.gt,0):null,spieler:S,tu:{sp:sp.map((s)=>({g:s.g||"",z:s.z||"",t:s.t,gt:s.gt})),mo:TU.mo,min:TU.min,pl:TU.pl||null}};
+  if(TU.art!==old.art){g.wertung=a.gewertet!==false;if(a.form&&forms().some((f)=>f.kuerzel===a.form)){g.form=a.form;const f=forms().find((x)=>x.kuerzel===a.form);g.gewichtet=f.gewichtet!==false}}
+  save("games",g.id,g,gBase);gBase=g;Object.assign(old,g);
+  {const ev=(D.events||[]).find((x)=>x.spielId===g.id),nv={datum:TU.datum,typ:TU.art,gegner:TU.name,ort:TU.ort,treffen:TU.tr,beginn:TU.be,ende:TU.en};
+    if(ev){if(Object.keys(nv).some((k)=>(ev[k]||"")!==nv[k]))save("events",ev.id,{...ev,...nv})}else{const eid=newEid();save("events",eid,{id:eid,ha:"",spielId:g.id,eltern:true,titel:"",schwerpunkt:"",detail:"",...nv})}}
+  TU.sp=sp.length?sp:[{g:"",z:"",t:null,gt:null}];
+  if(close)zuTu();else{setSt("Gespeichert","ok");tuDraw()}return true}
+function zuTu(){$q("#gd").hidden=true;gOpen=null;TU=null}
+const gd=$q("#gd")||document.createElement("div");
+gd.addEventListener("click",(e)=>{if(!TU||!$q("#tusp"))return;const t=e.target;
+  const sb=t.closest("button.tus");if(sb){const v=GORD[(GORD.indexOf(sb.value)+1)%GORD.length];sb.value=v;sb.className="s tus "+(v||"o");sb.textContent=v==="t"?"a":v||"·";if(TU.mo!=="dabei"){tuRead();tuDraw();const b=$q('#tukd tr[data-p="'+sb.closest("tr").dataset.p+'"] button.tus');if(b)b.focus()}return}
+  if(t.id==="gdx"||t.id==="gcl"){TU=null;return}
+  const mo=t.closest("#tumo [data-mo]");if(mo){tuRead();const nmo=mo.dataset.mo;if(nmo!==TU.mo){Object.values(TU.spieler).forEach((x)=>{if(nmo==="je"&&TU.mo!=="je")x.mj=Array.isArray(x.mj)?x.mj:[]})}TU.mo=nmo;tuDraw();return}
+  if(t.id==="tuadd"){tuRead();TU.sp.push({g:"",z:"",t:null,gt:null});tuDraw();const L=$a("#tusp .tugg");if(L.length)L[L.length-1].focus();return}
+  const x=t.closest("[data-tux]");if(x){tuRead();const i=+x.dataset.tux;TU.sp.splice(i,1);Object.values(TU.spieler).forEach((p)=>{if(Array.isArray(p.mj))p.mj.splice(i,1)});if(!TU.sp.length)TU.sp.push({g:"",z:"",t:null,gt:null});tuDraw();return}
+  const lb=t.closest("[data-tul]");if(lb){const [k,d]=lb.dataset.tul.split("."),i=+$q("#tulive").dataset.i,r=$q('#tusp tr[data-i="'+i+'"]'),inp=$q("#tul_"+k),v=Math.max(0,(numV(inp.value)||0)+(+d));inp.value=v;
+    if(r){const a=r.querySelector(".tut"),b=r.querySelector(".tugt");(k==="t"?a:b).value=v;if(k==="t"&&b.value==="")b.value=$q("#tul_gt").value;if(k==="gt"&&a.value==="")a.value=$q("#tul_t").value}tuBil();return}
+  if(t.id==="tulok"){const i=+$q("#tulive").dataset.i,r=$q('#tusp tr[data-i="'+i+'"]');if(r){r.querySelector(".tut").value=numV($q("#tul_t").value)||0;r.querySelector(".tugt").value=numV($q("#tul_gt").value)||0}tuSave(false);return}
+  if(t.id==="tusv"){tuSave(true);return}
+  if(t.id==="tudel"){if(!tuArm){tuArm=true;t.textContent="Wirklich löschen?";t.style.color="var(--r)";return}(D.events||[]).filter((q)=>q.spielId===TU.id).forEach((q)=>save("events",q.id,null));save("games",TU.id,null);zuTu();try{renderGames()}catch(er){}return}
+  if(t.id==="tuaus"){tuRead();setTimeout(()=>{const b=document.getElementById("mdhadd");if(b)b.click()},80)}
+  if(t.closest("[data-lv]"))tuRead();
+});
+gd.addEventListener("input",(e)=>{if(!TU||!$q("#tusp"))return;const t=e.target;
+  if(t.classList.contains("tut")||t.classList.contains("tugt")){tuBil();const lv=$q("#tulive"),r=t.closest("tr");if(lv&&r&&r.dataset.i===lv.dataset.i){$q("#tul_t").value=r.querySelector(".tut").value||0;$q("#tul_gt").value=r.querySelector(".tugt").value||0}}
+  if(t.id==="tul_t"||t.id==="tul_gt"){const i=+$q("#tulive").dataset.i,r=$q('#tusp tr[data-i="'+i+'"]');if(r){r.querySelector(t.id==="tul_t"?".tut":".tugt").value=t.value}tuBil()}
+  if(t.classList.contains("tujm")){const r=t.closest("tr"),s=$a(".tujm",r).reduce((a,b)=>a+(+b.value||0),0),c=r.querySelector(".tusum");if(c)c.textContent=mn(s)+" Min."}
+  if(t.classList.contains("tugg")){const lv=$q("#tulive"),r=t.closest("tr");if(lv&&r&&r.dataset.i===lv.dataset.i){const h=lv.querySelector(".bar b");if(h)h.textContent="Spiel "+(+r.dataset.i+1)+" · "+(t.value.trim()||"Gegner")}}
+});
+gd.addEventListener("change",(e)=>{if(!TU||!$q("#tusp"))return;if(e.target.id==="tu_min"&&TU.mo==="je"){tuRead();tuDraw()}});
+/* Turniere öffnen sich unter Spiele im Turnier-Fenster */
+if(typeof openGame==="function"){const og=openGame;window.__openGame0=og;openGame=function(id){const g=id?D.spiele.find((x)=>x.id===id):null;if(g&&tuIs(g)){tuOpen(id);return}TU=null;return og(id)}}
+})();
 </script>
 <script>/* ---------- A4-Export: Monatsplan, Wochenplan (Eltern / Trainer), Trainingsschwerpunkte (nur Trainer) ---------- */
 const xcut=(t,w,z,b)=>{t=String(t||"");if(xtw(t,z,b)<=w)return t;while(t.length>1&&xtw(t+"…",z,b)>w)t=t.slice(0,-1);return t+"…"};
