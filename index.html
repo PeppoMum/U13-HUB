@@ -126,9 +126,11 @@ html body .card.wkc{padding:0!important;overflow:hidden}.wkalt{display:flex;alig
 .wd{font-weight:600;color:var(--mu);white-space:nowrap}.wz.nx .wd{color:var(--ac)}.wde{color:var(--mu);white-space:pre-line;min-width:0}.wct{color:var(--ac);min-width:0;white-space:pre-line}.wleer{color:var(--ac);font-weight:600}.wtx{min-width:0}
 .wst{border:0;background:none;color:var(--tx);width:36px;height:36px;display:grid;place-items:center;padding:0;cursor:pointer}.wst svg{width:18px;height:18px}body.ro .wst{display:none}
 .wtg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:10px}.wtk.card{position:relative;display:grid;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 48px 12px 14px;margin:0;align-content:start}.wtk .wst{position:absolute;right:8px;top:6px}
-.wfl{display:grid;gap:4px}.wfl textarea{min-height:44px;width:100%;box-sizing:border-box;font-size:16px;resize:vertical}.wfl select,.wfl input{width:100%}.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}.wchips .btn{min-height:34px;height:auto;padding:4px 12px;font-size:13px;white-space:normal;text-align:left}#wfen .qa-btns{flex-wrap:wrap}#wfen [data-wvor]{justify-self:start}
+.wfl{display:grid;gap:4px}.wfl textarea{min-height:44px;width:100%;box-sizing:border-box;font-size:16px;resize:vertical}.wfl select,.wfl input{width:100%}#wfen .qa-btns{flex-wrap:wrap}#wfen [data-wvor]{justify-self:start}
 @media(max-width:600px){#wfen .qa-btns .btn{flex:1 1 auto;min-width:0;padding:8px 10px}}
 @media(min-width:761px){.wz{grid-template-columns:90px minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.3fr) 36px;align-items:center;min-height:48px;padding:5px 14px}.wd{grid-column:1}.wtx{grid-column:2}.wde{grid-column:3}.wct{grid-column:4}.wz>.wst{grid-column:5}.wz>*{grid-row:1}}
+#wt textarea.wi{min-height:0;border:1px solid transparent;background:transparent;box-shadow:none;resize:none;overflow:hidden;padding:6px 8px;width:100%;min-width:0;box-sizing:border-box;line-height:1.35;border-radius:8px;white-space:pre-wrap}#wt textarea.wtx{font-weight:700;color:var(--tx)}#wt textarea.wde{color:var(--mu)}#wt textarea.wct{color:var(--ac)}#wt textarea.wi::placeholder{color:var(--mu);opacity:.6;font-weight:400}#wt textarea.wi:hover{border-color:var(--ln)}#wt textarea.wi:focus{border-color:var(--ac);background:var(--card);color:var(--tx);outline:0}.wwo{white-space:nowrap;grid-column:5}
+@media(min-width:761px){body:not(.ro) .wz:has(.wi),body:not(.ro) .wz.spiel{grid-template-columns:90px minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.3fr) 104px}.wz.spiel>.wtx,.wz.spiel>.wde{padding-left:9px}}
 @media(max-width:760px){.wz{grid-template-columns:68px minmax(0,1fr) 30px}.wz>:not(.wd):not(.wst){grid-column:2}.wz>.wst{grid-column:3;grid-row:1/span 3;align-self:center;width:30px}.wd{grid-row:1}}
 [data-lgq]{display:none!important}#t label:has(>#nd){display:none!important}/* ===== Demo-Designs: nur Optik, Inhalte und Funktionen bleiben unverändert ===== */
 .em{display:inline}
@@ -5174,7 +5176,7 @@ function renderFocus(){
   if(busy("#w"))return;
   wMonth=wMonth||curMonth();$("#wm").innerHTML=monthOpts(wMonth);{const e=$("#wkd");if(!e.value)e.value=monday(today());$("#wkk").textContent=kwOf(e.value)+". KW · "+dlong(monday(e.value))+" – "+dlong(addD(monday(e.value),6))}
   if(!D.ready){$("#wt").innerHTML="";return}
-  const R=focusRows(wMonth),td=today(),ro=tpRO(),akt=wMonth===curMonth(),mo0=monday(td);
+  const R=focusRows(wMonth),td=today(),ro=tpRO(),tipp=wTipp(),akt=wMonth===curMonth(),mo0=monday(td);
   const nxt=(R.find((e)=>e.datum>=td&&e.typ==="Training")||{}).id;
   const W=[];R.forEach((e)=>{const m=monday(e.datum);if(!W.length||W[W.length-1].m!==m)W.push({m,L:[]});W[W.length-1].L.push(e)});
   const alt=akt?W.filter((w)=>w.m<mo0):[],neu=W.filter((w)=>!alt.includes(w));
@@ -5182,26 +5184,36 @@ function renderFocus(){
   const woche=(w)=>kopf(w)+'<div class="card wkc">'+w.L.map(zeile).join("")+"</div>";
   const zeile=(e)=>{const tr=e.typ==="Training",tag='<span class="wd">'+esc(WK[wday(e.datum)]+" "+ddm(e.datum))+"</span>";
     if(!tr)return'<div class="wz spiel" data-wev="'+e.id+'">'+tag+'<div class="wtx"><b>'+esc(matchup(e))+haSfx(e)+'</b></div><span class="note wde">'+esc([typL(e),zeitOf(e),e.detail].filter(Boolean).join(" · "))+"</span></div>";
+    const kl="wz"+(e.id===nxt?" nx":"")+(akt&&e.datum<td?" alt":"");
+    if(tipp){const ta=(f,c,l)=>'<textarea class="wi '+c+'" data-wf="'+f+'" data-id="'+e.id+'" rows="1" placeholder="'+l+'" aria-label="'+l+'" autocomplete="off">'+esc(e[f]||"")+"</textarea>";
+      return'<div class="'+kl+'">'+tag+ta("schwerpunkt","wtx","Schwerpunkt")+ta("detail","wde","Detail")+ta("ctask","wct","Aufgabe Co-Trainer")+'<button type="button" class="rm wwo" data-same="'+e.id+'" hidden>⧉ wie oben</button></div>'}
     const leer=!(e.schwerpunkt||e.detail||e.ctask);
-    return'<div class="wz'+(e.id===nxt?" nx":"")+(akt&&e.datum<td?" alt":"")+'" data-wed="'+e.id+'">'+tag+'<div class="wtx">'+(e.schwerpunkt?"<b>"+esc(e.schwerpunkt)+"</b>":'<span class="wleer">'+(leer?"＋ Schwerpunkt":"–")+"</span>")+"</div>"+(e.detail?'<span class="wde">'+esc(e.detail)+"</span>":"")+(e.ctask?'<span class="wct">Co-Trainer: '+esc(e.ctask)+"</span>":"")+(ro?"":'<button type="button" class="wst" aria-label="Bearbeiten">'+IC.ed+"</button>")+"</div>"};
+    return'<div class="'+kl+'" data-wed="'+e.id+'">'+tag+'<div class="wtx">'+(e.schwerpunkt?"<b>"+esc(e.schwerpunkt)+"</b>":'<span class="wleer">'+(leer?"＋ Schwerpunkt":"–")+"</span>")+"</div>"+(e.detail?'<span class="wde">'+esc(e.detail)+"</span>":"")+(e.ctask?'<span class="wct">Co-Trainer: '+esc(e.ctask)+"</span>":"")+(ro?"":'<button type="button" class="wst" aria-label="Bearbeiten">'+IC.ed+"</button>")+"</div>"};
   $("#wt").innerHTML=R.length?(alt.length?'<button type="button" class="wkalt" data-walt aria-expanded="'+!!wAlt+'"><b>Vorbei</b><span class="note">'+((n)=>n+(n===1?" Training":" Trainings"))(alt.reduce((n,w)=>n+w.L.filter((e)=>e.typ==="Training").length,0))+'</span><i class="wkp'+(wAlt?" auf":"")+'"></i></button>'+(wAlt?alt.map(woche).join(""):""):"")+neu.map(woche).join(""):'<div class="card empty">Keine Trainings oder Spiele in '+mname(wMonth)+'.'+(ro?"":'<div class="bar" style="justify-content:center;margin:10px 0 0"><button class="btn" data-wadd="t">＋ Training</button><button class="btn" data-wadd="g">＋ Spiel</button></div>')+"</div>";
   const T=todos(wMonth);
   $("#wtd").innerHTML='<div class="wtg">'+T.map((t,i)=>'<button type="button" class="card wtk" data-wted="'+i+'"><b>'+esc(t.name||"Ohne Namen")+"</b>"+(String(t.text||"").trim()?String(t.text).split("\n").filter((x)=>x.trim()).map((x)=>'<span class="bli">'+esc(x.replace(/^[-•]\s*/,""))+"</span>").join(""):'<span class="note">Keine Aufgaben</span>')+'<i class="wst">'+IC.ed+"</i></button>").join("")+'</div>'+(ro?"":'<button class="btn" id="wta">＋ Trainer hinzufügen</button>');
-
+  wZeilen();
 }
 let wAlt=false;
+/* Computer und Tablet: direkt in der Zeile schreiben. Handy: Fenster. */
+const wTipp=()=>innerWidth>760&&!tpRO(),wVoll=(e)=>!!(e&&(e.schwerpunkt||e.detail||e.ctask)),wHoch=(t)=>{t.style.height="auto";if(t.scrollHeight)t.style.height=t.scrollHeight+2+"px"};
+/* Neuester Stand eines Termins, auch wenn die letzte Änderung gerade erst gespeichert wird (sonst ginge beim schnellen Weitertippen das vorige Feld verloren) */
+const wNeu=(id)=>{const k="events/"+id,q=OQ.get(k),b=q&&q.data?q.data:BASE.get(k)?JSON.parse(BASE.get(k)):null;return b?{...b,id}:realEv(id)};
+/* Feldhöhe an den Text anpassen; „wie oben“ nur bei leerem Training nach einem ausgefüllten */
+function wZeilen(){$("#wt").querySelectorAll("textarea.wi").forEach(wHoch);const B=$("#wt").querySelectorAll("[data-same]");if(!B.length)return;const A=evAll().filter((x)=>x.typ==="Training");B.forEach((b)=>{const i=A.findIndex((x)=>x.id===b.dataset.same);const v=(e)=>wVoll(e.virt?e:wNeu(e.id));b.hidden=i<1||v(A[i])||!v(A[i-1])})}
+{let br=0;new ResizeObserver(()=>{const w=$("#wt").clientWidth;if(!w||w===br)return;br=w;if(D.ready&&wTipp()!==!!$("#wt textarea.wi"))renderFocus();else wZeilen()}).observe($("#wt"))}
+$("#w").addEventListener("input",(e)=>{if(e.target.matches("textarea.wi"))wHoch(e.target)});
+$("#w").addEventListener("focusin",(e)=>{if(e.target.matches("textarea.wi"))wZeilen()});
 /* Fenster: Schwerpunkt eines Trainings bzw. Aufgaben eines Trainers */
 function wBox(h,inner,f){wZu();const w=document.createElement("div");w.className="qa";w.id="wfen";w.innerHTML='<div class="qa-bg" data-wzu></div><div class="qa-box" role="dialog" aria-modal="true"><h3>'+h+"</h3>"+inner+"</div>";document.body.appendChild(w);w.addEventListener("click",(e)=>{if(e.target.closest("[data-wzu]"))return wZu();f(e)})}
 function wZu(){const w=$("#wfen");if(w)w.remove()}
 function wEdit(id){
   const A=evAll().filter((x)=>x.typ==="Training"),i=A.findIndex((x)=>x.id===id),e=A[i];if(!e)return;const v=[...A.slice(0,i)].reverse().find((x)=>x.schwerpunkt),n=A[i+1];
-  const zl=[...new Set(A.filter((x)=>x.id!==id&&x.schwerpunkt).sort((a,b)=>b.datum.localeCompare(a.datum)).map((x)=>x.schwerpunkt.trim()))].slice(0,6);
   const fd=(f,l,r)=>'<label class="wfl"><span class="note">'+l+'</span><textarea id="wf_'+f+'" rows="'+r+'" autocomplete="off">'+esc(e[f]||"")+"</textarea></label>";
-  wBox(WK[wday(e.datum)]+" "+ddm(e.datum)+" · Training",fd("schwerpunkt","Schwerpunkt",1)+(zl.length?'<div class="wchips">'+zl.map((x)=>'<button type="button" class="btn" data-wch="'+esc(x)+'">'+esc(x)+"</button>").join("")+"</div>":"")+fd("detail","Detail",2)+fd("ctask","Aufgabe Co-Trainer",1)
+  wBox(WK[wday(e.datum)]+" "+ddm(e.datum)+" · Training",fd("schwerpunkt","Schwerpunkt",1)+fd("detail","Detail",2)+fd("ctask","Aufgabe Co-Trainer",1)
    +(v?'<button type="button" class="btn" data-wvor>⧉ Alles wie am '+WK[wday(v.datum)]+" "+ddm(v.datum)+"</button>":"")
    +'<div class="qa-btns"><button type="button" class="btn" data-wzu>Abbrechen</button>'+(n?'<button type="button" class="btn" data-wok="n">Speichern &amp; nächstes</button>':"")+'<button type="button" class="btn qa-ok" data-wok="1">Speichern</button></div>',
-   (ev)=>{const c=ev.target.closest("[data-wch]"),F=["schwerpunkt","detail","ctask"];if(c){$("#wf_schwerpunkt").value=c.dataset.wch;return}
-    if(ev.target.closest("[data-wvor]")){F.forEach((f)=>{$("#wf_"+f).value=v[f]||""});return}
+   (ev)=>{const F=["schwerpunkt","detail","ctask"];if(ev.target.closest("[data-wvor]")){F.forEach((f)=>{$("#wf_"+f).value=v[f]||""});return}
     const o=ev.target.closest("[data-wok]");if(o){const N=F.map((f)=>[f,$("#wf_"+f).value.trim()]).filter(([f,x])=>x!==(e[f]||"").trim()),t=N.length&&realEv(id);if(t)save("events",t.id,{...t,...Object.fromEntries(N)});wZu();renderFocus();if(o.dataset.wok==="n")wEdit(n.id)}});
 }
 function wTrainer(i){
@@ -5215,7 +5227,7 @@ $("#wm").onchange=(e)=>{wMonth=e.target.value;renderFocus()};
 $("#wprev").onclick=()=>{const M=seasonMonths(),k=M.indexOf(wMonth);if(k>0){wMonth=M[k-1];renderFocus()}};
 $("#wnext").onclick=()=>{const M=seasonMonths(),k=M.indexOf(wMonth);if(k<11){wMonth=M[k+1];renderFocus()}};
 $("#w").addEventListener("change",(e)=>{
-  const f=e.target.dataset.wf;if(f){const ev=realEv(e.target.dataset.id);if(ev)save("events",ev.id,{...ev,[f]:e.target.value.trim()});return}
+  const f=e.target.dataset.wf;if(f){const ev=wNeu(e.target.dataset.id);if(ev){save("events",ev.id,{...ev,[f]:e.target.value.trim()});const z=e.target.closest(".wz");if(z){z.querySelectorAll("[data-id]").forEach((x)=>{x.dataset.id=ev.id});z.querySelectorAll("[data-same]").forEach((x)=>{x.dataset.same=ev.id})}wZeilen()}return}
   const tn=e.target.dataset.tn,tt=e.target.dataset.tt;
   if(tn!=null||tt!=null){const T=todos(wMonth).map((x)=>({...x})),i=+(tn!=null?tn:tt);if(!T[i])return;if(tn!=null)T[i].name=e.target.value.trim();else T[i].text=e.target.value;todosSave(wMonth,T)}
 });
@@ -5223,7 +5235,7 @@ $("#w").addEventListener("click",(e)=>{if(e.target.closest("[data-walt]")){wAlt=
   if(!tpRO()){const wt=e.target.closest("[data-wted]");if(wt)return wTrainer(+wt.dataset.wted);const wd=e.target.closest("[data-wed]");if(wd)return wEdit(wd.dataset.wed);const we=e.target.closest("[data-wev]");if(we)return openEv(we.dataset.wev)}
   const wa=e.target.closest("[data-wadd]");if(wa){if(wa.dataset.wadd==="t"){cm=wMonth;go("t");renderTrain();neuAnlegen("training")}else{go("g");$("#ng").click()}return}
   const s=e.target.closest("[data-same]");
-  if(s){const R=evAll().filter((x)=>x.typ==="Training"),i=R.findIndex((x)=>x.id===s.dataset.same);if(i<1)return;const t=realEv(R[i].id);save("events",t.id,{...t,schwerpunkt:R[i-1].schwerpunkt||"",detail:R[i-1].detail||"",ctask:R[i-1].ctask||""});return}
+  if(s){const R=evAll().filter((x)=>x.typ==="Training"),i=R.findIndex((x)=>x.id===s.dataset.same);if(i<1)return;const v=R[i-1].virt?R[i-1]:wNeu(R[i-1].id),t=wNeu(R[i].id);if(!wVoll(t)){save("events",t.id,{...t,schwerpunkt:v.schwerpunkt||"",detail:v.detail||"",ctask:v.ctask||""});renderFocus()}return}
   const x=e.target.closest("[data-tx]");if(x){const T=todos(wMonth).filter((_,k)=>k!==+x.dataset.tx);todosSave(wMonth,T);return}
   if(e.target.id==="wta")wTrainer(null);
 });
