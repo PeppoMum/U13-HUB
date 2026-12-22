@@ -2025,9 +2025,9 @@ function renderHints(){
   const eh=document.getElementById("ehn");if(eh)hnEingang(eh);
   hnShow();hnStatus();hnAntworten();
 }
-/* Eingang → Aufgaben (aufgebaut wie Videos): links eine Liste ohne Aufklappen (laufende Aufgaben, darunter alle abgelaufenen Hinweise),
-   rechts die gewählte Aufgabe in drei Karten: Aufgabe, Erledigt (offenen Namen antippen = gemacht, nochmal = offen), Antworten (Sprechblasen,
-   neueste oben; der Trainer kann auf jede Antwort antworten). Am Handy erst die Liste, die gewählte Aufgabe dann über die ganze Breite mit „Zurück“. */
+/* Nachrichten → Aufgaben: Kachel (hnETile) und gewählte Aufgabe in drei Karten (hnEDetail): Aufgabe, Erledigt (offenen Namen antippen = gemacht,
+   nochmal = offen), Antworten (Sprechblasen, neueste oben; der Trainer kann auf jede Antwort antworten). Die Liste mit „Offen“ und „Erledigt“ baut videos.js
+   (V.fbListe): am Handy erst die Liste, die gewählte Aufgabe dann über die ganze Breite mit „Zurück“; ab Tablet klappt sie unter der Kachel auf. */
 let hnEArm=null,hnEOpen=false,hnSel=null,hnRep=null;const hnEC={},hnESeen={};
 document.head.insertAdjacentHTML("beforeend",'<style id="hnecss">#hnew .hnt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600}'
   +'#hnew .hnchips{display:flex;gap:6px;flex-wrap:wrap}#hnew .hnchip{font:inherit;font-size:14px;line-height:1.4;padding:4px 11px;border-radius:99px;border:0;background:var(--os);color:var(--o)}#hnew .hnchip.ok{background:var(--gs);color:var(--g)}'
@@ -2037,7 +2037,7 @@ const hnETag=(n)=>hnAb(n)?"abgelaufen am "+hnD(n.bis):n.bis?"läuft bis "+hnD(n.
 const hnEPlain=(t)=>String(t||"").replace(/\[([^\[\]\n]+)\]\([^)\s]+\)/g,"$1").replace(/\*\*|__|\*/g,"").split("\n").map((x)=>x.trim()).filter(Boolean).join(" ");
 const hnEZahl=(A)=>{const k=(A||[]).filter((x)=>!x.tr).length;return k===1?"1 Antwort":k+" Antworten"};
 function hnEListe(){const A=hnList().filter((n)=>n&&n.text),auf=A.filter((n)=>(n.art==="a"||n.art==="c")&&!hnAb(n)),ab=A.filter(hnAb).sort((a,b)=>b.bis.localeCompare(a.bis));return auf.concat(ab)}
-function hnEMeta(n){const c=hnEC[n.id]||{};return esc(hnETag(n))+(c.e?" · "+esc(c.e)+" erledigt":"")+(c.a&&hnAntw(n)?" · "+hnEZahl(c.a):"")+hnNeuPill(window.__hnNeu[n.id]||0)}
+function hnEMeta(n){const c=hnEC[n.id]||{};return(n.art==="a"||n.art==="c"?"Aufgabe":"Hinweis")+" · "+esc(hnETag(n))+(c.e?" · "+esc(c.e)+" erledigt":"")+(c.a&&hnAntw(n)?" · "+hnEZahl(c.a):"")+hnNeuPill(window.__hnNeu[n.id]||0)}
 function hnETile(n){const on=hnSel===n.id,neu=(window.__hnNeu[n.id]||0)>0;
   return'<button type="button" class="card" data-hnsel="'+esc(n.id)+'" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0 0 8px;'+(on?"border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)":neu?"border-color:var(--o)":"")+'"><div class="hnt">'+esc(hnEPlain(n.text))+'</div><div class="note" data-hnmeta style="margin-top:4px">'+hnEMeta(n)+"</div></button>"}
 function hnEInfo(n){return[n.art==="c"?"Aufgabe mit Abhaken":n.art==="a"?"Aufgabe":"Hinweis",hnAntw(n)?(n.rp==="t"?"Antworten nur an Trainer":"Antworten für alle sichtbar"):"",Array.isArray(n.an)?"An: "+hnNamen(n.an):"",
@@ -2058,8 +2058,9 @@ function hnEAnt(n,A){if(!window.__WEB||typeof db==="undefined"||!db||!window.__l
     +(ro?"":hnRep===x.id?'<div class="vd-rep" style="margin-top:6px"><textarea class="vd-ta" data-hnrt rows="2" maxlength="2000" placeholder="Antwort an '+esc(x.n||"")+'" aria-label="Antwort" style="width:100%;box-sizing:border-box"></textarea><div class="bar" style="margin:6px 0 0"><button class="btn" type="button" data-hnrx>Abbrechen</button><button class="btn" type="button" data-hnrs="'+esc(x.id)+'" style="background:var(--ac);color:#fff;border-color:var(--ac)">Senden</button></div></div>'
       :'<div class="vd-act vd-rep"><button type="button" data-hnr="'+esc(x.id)+'">Antworten</button></div>')+"</div>").join("")+"</div>"}
 function hnEingang(el){if(!el)return;const L=hnEListe();if(hnSel&&!L.some((n)=>n.id===hnSel))hnSel=null;
+  const ae=document.activeElement;if(ae&&el.contains(ae)&&ae.matches("[data-fbt],[data-etnt]")&&ae.value)return;
   const ta=el.querySelector("[data-hnrt]"),tv=ta?ta.value:"";
-  el.innerHTML='<div class="vd-wrap'+(hnSel?" hnsel":"")+'" id="hnew"><div class="vd-l">'+(L.length?L.map(hnETile).join(""):'<div class="card"><div class="note">Noch keine Aufgabe.</div></div>')+'</div><div class="vd-r" id="hned">'+hnEDetail(L.find((n)=>n.id===hnSel))+"</div></div>";
+  el.innerHTML=window.__vid.fbListe(L,{tile:hnETile,detail:hnEDetail,ab:hnAb,sel:hnSel});
   const t2=el.querySelector("[data-hnrt]");if(t2&&tv)t2.value=tv;
   hnEZaehlen();if(hnSel)hnELaden(hnSel);hnGoNow(el)}
 /* Nur die rechte Seite neu zeichnen (z. B. nach dem Laden), ein angefangener Antworttext bleibt stehen */
@@ -2090,8 +2091,8 @@ async function hnESenden(id,b){const n=hnEListe().find((x)=>x.id===hnSel),x=n&&(
     if(x.p&&window.__pushQ)window.__pushQ.add("q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{art:"aufant",an:[x.p]});
     ta.value="";hnRep=null;await hnELaden(n.id,false)}catch(e){b.disabled=false;window.__toast&&window.__toast("Das konnte nicht gesendet werden.",true)}}
 document.addEventListener("click",(e)=>{const t=e.target.closest&&e.target.closest("#hnew [data-hnsel],#hnew [data-hnback],#hnew [data-hnr],#hnew [data-hnrx],#hnew [data-hnrs]");if(!t)return;
-  if(t.dataset.hnsel!=null){hnSel=t.dataset.hnsel;hnRep=null;hnEArm=null;hnEingang(document.getElementById("ehn"));if(matchMedia("(max-width:760px)").matches)window.scrollTo(0,0);return}
-  if(t.dataset.hnback!=null){hnSel=null;hnRep=null;hnEingang(document.getElementById("ehn"));return}
+  if(t.dataset.hnsel!=null){window.__vid.fsel=null;hnSel=hnSel===t.dataset.hnsel&&!matchMedia("(max-width:760px)").matches?null:t.dataset.hnsel;hnRep=null;hnEArm=null;hnEingang(document.getElementById("ehn"));if(matchMedia("(max-width:760px)").matches)window.scrollTo(0,0);return}
+  if(t.dataset.hnback!=null){window.__vid.fsel=null;hnSel=null;hnRep=null;hnEingang(document.getElementById("ehn"));return}
   if(t.dataset.hnr!=null){hnRep=t.dataset.hnr;hnEDraw();const a=document.querySelector("#hned [data-hnrt]");if(a)a.focus();return}
   if(t.dataset.hnrx!=null){hnRep=null;hnEDraw();return}
   if(t.dataset.hnrs!=null)hnESenden(t.dataset.hnrs,t)});
@@ -2099,6 +2100,8 @@ document.addEventListener("click",(e)=>{const t=e.target.closest&&e.target.close
 function hnOffen(el){const k=(d)=>(d.dataset.hnst?"s":"r")+(d.dataset.hnst||d.dataset.hnrp),S=new Set([...el.querySelectorAll("details[open][data-hnst],details[open][data-hnrp]")].map(k));
   return()=>{if(S.size)el.querySelectorAll("details[data-hnst],details[data-hnrp]").forEach((d)=>{if(S.has(k(d)))d.open=true})}}
 window.__hnEingang=hnEingang;
+/* Reiter gewechselt: keine Aufgabe mehr gewählt; __hnFertig: die gewählte Aufgabe steht unter „Erledigt“ (abgelaufen, nichts Neues) */
+window.__hnWeg=()=>{hnSel=null;hnRep=null};window.__hnFertig=()=>{const n=hnEListe().find((x)=>x.id===hnSel);return!!n&&hnAb(n)&&!(window.__hnNeu[n.id]>0)};
 /* Neue Antworten je Aufgabe (seit der Trainer die Antworten zuletzt aufgeklappt hat) für die Zahlen bei „Eingang“ und „Aufgaben“.
    Gelesen werden laufende und seit höchstens 14 Tagen abgelaufene Aufgaben mit Antworten; beim Start und wenn die App wieder nach vorne kommt. */
 window.__hnNeu={};let hnNeuZ=0,hnNeuV=0;
@@ -2670,6 +2673,9 @@ const css='<style id="vidcss">.vd-card{background:var(--card);border:1px solid v
 +'.vd-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.vd-row:last-child{border-bottom:0}'
 +'#vtab{max-width:100%;flex-wrap:wrap}#vtab button{white-space:nowrap}'
 +'.vd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}.vd-grid label{display:flex;gap:6px;align-items:center;font-size:14px;padding:5px 7px;border-radius:8px}'
++'.fbk{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}.fbk .btn{margin:0!important;white-space:nowrap}.fbkl{margin:16px 0 6px;font-weight:600}'
++'.fbt{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0 0 8px}.fbt>span{display:block}.fbt>.fbz{display:flex;gap:8px;align-items:baseline}.fbz b{flex:1;min-width:0}.fbz .note{flex:none}.fbt .fbx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:2px 0 4px}'
++'.fbc{margin:0 0 10px}.fbh{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fbh b{flex:1;min-width:150px}.fbc .et-req{border:0;padding:0;margin:8px 0 0}.fbauf{margin:0 0 14px 18px}'
 +'.vd-wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.vd-wrap>.vd-l{flex:1 1 320px;min-width:0}.vd-wrap>.vd-r{flex:999 1 420px;min-width:0}'
 +'.vd-miss{display:flex;gap:6px;flex-wrap:wrap}.vd-miss span{font-size:12.5px;padding:3px 9px;border-radius:99px;background:var(--gs);color:var(--g)}.vd-miss span.no{background:var(--os);color:var(--o)}'
 +'.vu-next{margin:0 0 12px}'
@@ -2687,7 +2693,7 @@ const css='<style id="vidcss">.vd-card{background:var(--card);border:1px solid v
 +'.vu-tl{font-size:13px;color:var(--mu)}.vu-big{font-size:22px;font-weight:800;line-height:1.2}.vu-sub{font-size:13px;color:var(--mu)}'
 +'.vd-au,.vd-on{border-color:var(--ac)!important;box-shadow:inset 0 0 0 1px var(--ac)}@media(max-width:820px){.vd-au:not([style*="--o"]){border-color:var(--ln)!important;box-shadow:none}.vd-au[style*="--o"]{border-color:var(--o)!important;box-shadow:none}}.vd-grid[hidden],#vdw [hidden]{display:none!important}'
 +'.vd-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}.vd-top .seg{margin:0!important}.vd-top .btn{white-space:nowrap}'
-+'.vd-row2{display:flex;align-items:center;gap:8px;padding:0!important;margin:0 0 8px!important}.vd-row2>[data-vc],.vd-row2>[data-vco]{flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:12px 0 12px 16px;min-height:60px}'
++'.vd-row2{display:flex;align-items:center;gap:8px;padding:0!important;margin:0 0 8px!important}.vd-row2>[data-vc]{flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:12px 0 12px 16px;min-height:60px}'
 +'.vd-pl{flex:none;width:44px;height:44px;margin-right:8px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ac)}'
 +'.vd-back{display:none;border:0;background:none;font:inherit;font-weight:600;color:var(--ac);padding:0;min-height:44px;cursor:pointer}'
 +'@media(max-width:820px){.vd-wrap.auto>.vd-r{display:none}.vd-wrap.sel>.vd-l{display:none}.vd-wrap.sel .vd-back{display:block}section.vd-clip>.vd-top{display:none}}'
@@ -2782,7 +2788,7 @@ V.since=(k,id)=>V.gs?V.gs[k][id]||V.gs.s:"9";
 V.seen=(k,id)=>{if(!V.gs)return;V.gs[k][id]=new Date().toISOString();gsSave();badge()};
 const kNeu=(c)=>V.gs?(V.kom[c.id]||[]).filter((k)=>!k.tr&&k.at>V.since("c",c.id)).length:0;
 const neuZ=(k)=>k==="n"?V.fb.filter((x)=>!x.gelesen).length:k==="a"?Object.values(window.__hnNeu||{}).reduce((s,x)=>s+x,0):V.clips.reduce((s,c)=>s+kNeu(c),0);
-const tabTxt=(k)=>({n:"Nachrichten",a:"Aufgaben",c:"Clips"})[k]+(neuZ(k)?" ("+neuZ(k)+")":"");
+const tabTxt=(k)=>{const n=neuZ("n")+neuZ("a");return k==="e"?"Erledigt":"Offen"+(n?" ("+n+")":"")};
 const put=(el,n)=>{if(!el)return;let p=el.querySelector(".vbadge");if(!n){if(p)p.remove();return}
   if(!p){p=document.createElement("span");p.className="pill vbadge";p.style.cssText="background:var(--o);color:#fff;padding:0 7px;margin-left:4px";el.appendChild(p)}if(p.textContent!==String(n))p.textContent=n};
 let bObs=false;
@@ -2815,19 +2821,43 @@ function draw(){
     +(V.tab==="g"?gamesHtml():clipsHtml())+'<div class="note" id="vdm" style="min-height:18px"></div>';
   if(alt&&V.sel===vor){const n=$("#vdrt");if(n)n.value=alt}   /* angefangene Antwort bleibt stehen */
 }
-/* Eingang: eigenes Menü mit Reitern Nachrichten (fbin), Aufgaben (settings.js hnEingang) und Clips (öffnen in „Videos“) */
-V.ftab="n";window.__fbTab=(t)=>{V.ftab=t};
+/* Nachrichten: eine Liste mit „Offen“ und „Erledigt“. Offen = Nachrichten, die noch nicht erledigt sind (Feld gelesen), Aufgaben mit neuen Antworten und
+   laufende Aufgaben; Erledigt = beantwortete/erledigte Nachrichten und Abgelaufenes. Handy: kurze Kacheln, Antippen öffnet über die ganze Breite.
+   Ab Tablet: ganze Karten untereinander, gewählte Aufgaben klappen unter ihrer Kachel auf. Aufgaben-Teile kommen aus settings.js (hnEingang). */
+V.ftab="n";V.fsel=null;V.fneu=new Set();V.ftx={};window.__fbTab=(t)=>{V.ftab=t==="a"?"e":t};
+const fbHandy=matchMedia("(max-width:760px)");
 function drawFb(){
-  const el=fsec();if(!el)return;addCss();
+  const el=fsec();if(!el||!window.__hnEingang)return;addCss();
   const ae=document.activeElement;if(ae&&el.contains(ae)&&ae.matches("input,textarea,select")&&ae.value)return;
-  if(V.ftab==="c"&&!V.on())V.ftab="n";
-  const T=V.ftab,tb=(k,t)=>'<button data-ft="'+k+'" class="'+(T===k?"on":"")+'">'+t+"</button>";
-  el.innerHTML='<h2>Nachrichten</h2><div class="seg" id="fbseg" style="margin:0 0 14px">'+tb("n",tabTxt("n"))+tb("a",tabTxt("a"))+(V.on()?tb("c",tabTxt("c")):"")+"</div>"
-    +(T==="a"?'<div id="ehn"></div>':T==="c"?eClipsHtml():fbHtml())+'<div class="note" id="fbm" style="min-height:18px"></div>';
-  if(T==="a"&&window.__hnEingang)window.__hnEingang(document.getElementById("ehn"))}
-function eClipsHtml(){const akt=V.clips.filter(sichtbar),alt=V.clips.filter((c)=>!sichtbar(c)),row=(c)=>clipRow(c).replace("data-vc=","data-vco=");
-  return(akt.length?akt.map(row).join(""):'<div class="card"><div class="note">Kein laufender Clip.</div></div>')
-    +(alt.length?'<details style="margin:10px 0 0"><summary class="note" style="cursor:pointer">Abgelaufen ('+alt.length+")</summary>"+alt.map(row).join("")+"</details>":"")}
+  if(V.ftab!=="e")V.ftab=V.ftab==="a"&&window.__hnFertig()?"e":"n";
+  const tb=(k)=>'<button data-ft="'+k+'" class="'+(V.ftab===k?"on":"")+'">'+tabTxt(k)+"</button>";
+  el.innerHTML='<h2>Nachrichten</h2><div class="fbk"><div class="seg" id="fbseg">'+tb("n")+tb("e")+"</div>"
+    +(canW()?'<button class="btn" type="button" id="fbauf">＋ Aufgabe</button>':"")+'</div><div id="ehn"></div><div class="note" id="fbm" style="min-height:18px"></div>';
+  window.__hnEingang(document.getElementById("ehn"))}
+V.fbDraw=()=>{const f=fsec();if(f&&!f.hidden&&V.started)drawFb()};
+fbHandy.addEventListener&&fbHandy.addEventListener("change",()=>V.fbDraw());
+const fbWer=(x)=>x.rolle==="e"?x.von||"Elternteil":pname(x.pid)||x.von||"Spieler";
+const fbVon=(x)=>x.rolle==="e"?"Elternteil von "+(pname(x.pid)||"?"):"";
+const fbAntw=(x)=>(x.antwort?[{t:x.antwort,von:x.antwortVon}]:[]).concat(x.mehr||[]);
+function fbKachel(x){return'<button type="button" class="card fbt" data-fsel="'+esc(x.id)+'"><span class="fbz"><b>'+esc(fbWer(x))+'</b><span class="note">'+esc(ago(x.at).replace(/^heute, /,""))+'</span></span><span class="fbx">'+esc(x.text||"")+'</span><span class="note">'+esc([fbVon(x),x.art||"Sonstiges",x.antwort?"beantwortet":""].filter(Boolean).join(" · "))+"</span></button>"}
+function fbKarte(x){const ro=!canW(),st=!ro&&window.__et&&window.__et.reqFor?window.__et.reqFor(x.id):"",schr=!ro&&!st&&x.r&&window.__WEB;
+  return'<div class="card fbc" data-fid="'+esc(x.id)+'"><div class="fbh"><span class="pill">'+esc(x.art||"Sonstiges")+"</span><b>"+esc(fbWer(x))+(fbVon(x)?" ("+esc(fbVon(x))+")":"")+'</b><span class="note">'+esc(ago(x.at))+"</span></div>"
+    +(st?"":'<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0">'+esc(x.text||"")+"</div>")
+    +fbAntw(x).map((a)=>'<div class="vd-k tr" style="margin:0 0 8px"><div class="vd-av">'+esc(initials(a.von,true))+'</div><div class="vd-bub"><div style="font-size:13px;font-weight:650">'+esc(a.von||"")+'<span class="vd-trb">Trainer</span></div>'+esc(a.t)+"</div></div>").join("")
+    +st+(schr?'<textarea class="vd-ta" data-fbt rows="2" maxlength="2000" placeholder="Antwort als '+esc(myName())+'" aria-label="Antwort">'+esc(V.ftx[x.id]||"")+"</textarea>":"")
+    +(ro?"":'<div class="bar" style="margin:8px 0 0">'+(schr?'<button class="btn" data-fbr style="background:var(--ac);color:#fff;border-color:var(--ac)">Antworten</button>':"")
+      +(st?"":x.gelesen?'<button class="btn" data-fbo>Wieder öffnen</button>':'<button class="btn" data-fbg>Erledigt</button>')
+      +'<button class="btn'+(V.armed==="f"+x.id?" arm":"")+'" data-fbd>'+(V.armed==="f"+x.id?"Wirklich löschen?":"Löschen")+"</button></div>")+"</div>"}
+/* A = Aufgaben und abgelaufene Hinweise (settings.js), H = {tile, detail, ab, sel}. Aufgaben, die beim Öffnen etwas Neues hatten, bleiben oben stehen, bis man wechselt. */
+V.fbListe=(A,H)=>{const handy=fbHandy.matches,e=V.ftab==="e",F=V.fb.filter((x)=>!!x.gelesen===e);
+  A.forEach((n)=>{if((window.__hnNeu||{})[n.id]>0)V.fneu.add(n.id)});
+  const neu=(n)=>V.fneu.has(n.id),aufg=(n)=>H.tile(n)+(!handy&&H.sel===n.id?'<div id="hned" class="fbauf">'+H.detail(n)+"</div>":""),fbx=handy?fbKachel:fbKarte;
+  const l=e?F.map((x)=>[x.at||"",fbx(x)]).concat(A.filter((n)=>H.ab(n)&&!neu(n)).map((n)=>[n.bis+"T23:59",aufg(n)])).sort((p,q)=>p[0]<q[0]?1:p[0]>q[0]?-1:0).map((x)=>x[1]).join("")
+    :F.map(fbx).join("")+A.filter(neu).map(aufg).join("");
+  const R=e?[]:A.filter((n)=>!H.ab(n)&&!neu(n)),x=handy&&V.fsel?V.fb.find((y)=>y.id===V.fsel):null,n=handy&&H.sel?A.find((y)=>y.id===H.sel):null;
+  return'<div id="hnew"'+(x||n?' class="hnsel"':"")+'><div class="vd-l">'+(l||'<div class="card"><div class="note">'+(e?"Noch nichts erledigt.":"Alles erledigt.")+"</div></div>")
+    +(R.length?'<div class="note fbkl">Laufende Aufgaben</div>'+R.map(aufg).join(""):"")+"</div>"
+    +(handy?'<div class="vd-r"'+(x?"":' id="hned"')+">"+(x?'<div class="hnback"><button class="btn" type="button" data-hnback><i class="chv l"></i> Zurück</button></div>'+fbKarte(x):n?H.detail(n):"")+"</div>":"")+"</div>"};
 /* Ganze Spiele (Trainer): alle gespielten Spiele, neueste oben, mit oder ohne Video */
 function gamesHtml(){
   const ro=!canW(),G=D.spiele.filter((g)=>U13.erreicht(g)||urlOk(g.video)).slice().sort((a,b)=>(a.datum||"")<(b.datum||"")?1:-1);
@@ -2894,15 +2924,6 @@ function detailHtml(){
     +'<div style="display:flex;flex-direction:column;gap:8px" id="vdk">'+(K.length?treeHtml(K,{reply:!ro,del:!ro}):c.kaus?"":'<div class="note">Noch keine Kommentare.</div>')+"</div>"
     +(ro||!window.__WEB||c.kaus?"":'<div style="margin-top:12px" id="vdrw">'+(V.repTo?'<div class="note">Antwort auf den Kommentar von <b>'+esc((K.find((k)=>k.id===V.repTo)||{}).n||"")+'</b> · <button type="button" class="btn" data-vrx style="font-size:12px;padding:2px 8px">nicht antworten</button></div>':"")
     +'<div class="bar" style="align-items:flex-end;margin:4px 0 0;flex-wrap:nowrap"><textarea id="vdrt" class="vd-ta" rows="1" maxlength="2000" placeholder="Antwort als '+esc(myName())+' …" aria-label="Antwort als '+esc(myName())+'" style="flex:1;min-width:0"></textarea><button class="btn" id="vdrs" style="background:var(--ac);color:#fff;border-color:var(--ac)">'+(V.repTo?"Antworten":"Schreiben")+"</button></div></div>")+"</div>"}
-function fbHtml(){
-  const ro=!canW();
-  if(!V.fb.length)return'<div class="card"><div class="note">Noch keine Nachricht. Spieler und Eltern können dir im Spielerlink unter „Nachricht“ schreiben (Idee, Anliegen, Frage, Feedback, Sonstiges). Nur das Trainerteam liest das.</div></div>';
-  return V.fb.map((x)=>{const who=x.rolle==="e"?(x.von||"Elternteil")+" (Elternteil von "+(pname(x.pid)||"?")+")":(pname(x.pid)||x.von||"Spieler");
-    return'<div class="card" data-fid="'+esc(x.id)+'" style="'+(x.gelesen?"":"border-color:var(--o)")+'"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">'+esc(x.art||"Sonstiges")+'</span><b style="flex:1;min-width:150px">'+esc(who)+'</b><span class="note">'+esc(ago(x.at))+"</span></div>"
-      +'<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0">'+esc(x.text||"")+"</div>"
-      +(x.antwort?'<div class="vd-k tr"><div class="vd-av">'+esc(initials(x.antwortVon,true))+'</div><div class="vd-bub"><div style="font-size:13px;font-weight:650">'+esc(x.antwortVon||"")+'<span class="vd-trb">Trainer</span></div>'+esc(x.antwort)+"</div></div>":"")
-      +(ro?"":'<div class="bar" style="margin:8px 0 0">'+(x.antwort||!x.r||!window.__WEB?"":'<textarea class="vd-ta" data-fbt rows="2" maxlength="2000" placeholder="Antwort als '+esc(myName())+'" style="flex:1;min-width:200px"></textarea><button class="btn" data-fbr style="background:var(--ac);color:#fff;border-color:var(--ac)">Antworten</button>')
-        +(x.gelesen?"":'<button class="btn" data-fbg>Als gelesen markieren</button>')+'<button class="btn'+(V.armed==="f"+x.id?" arm":"")+'" data-fbd>'+(V.armed==="f"+x.id?"Wirklich löschen?":"Löschen")+"</button></div>")+"</div>"}).join("")}
 const msg=(t,bad)=>{const w=document.getElementById("vdw"),m=(w&&!w.hidden&&document.getElementById("vdwm"))||document.getElementById(fsec()&&!fsec().hidden?"fbm":"vdm");if(m){m.textContent=t||"";m.className="note"+(bad?" warn":"")}};
 /* Benachrichtigungen vormerken (verschickt ein Zeitplan bei GitHub, Texte ohne Namen, siehe push/LIESMICH.md). Nur Web-Version. */
 /* Was an Spieler und Eltern geht, stellt der Trainer unter Einstellungen → Spieler & Eltern ein (Termin-Änderungen und Aufgaben-Erinnerung anfangs aus).
@@ -2983,15 +3004,18 @@ async function postKom(){
 /* Antwort des Trainers (auch für Stufen-Anfragen aus eigentraining.js) */
 V.fbAnswer=async(x,t)=>{
   const id=nid("a"),now=new Date().toISOString(),von=myName();
-  await db.collection("fbaus").doc(x.r).collection("m").doc(id).set({id,at:now,text:t,von,t:"trainer",re:x.id});await db.doc("fbin/"+x.id).update({antwort:t,antwortVon:von,antwortAm:now,gelesen:true});pushQ(nid("q"),{art:"antwort",r:x.r})};
+  await db.collection("fbaus").doc(x.r).collection("m").doc(id).set({id,at:now,text:t,von,t:"trainer",re:x.id});await db.doc("fbin/"+x.id).update(x.antwort?{mehr:(x.mehr||[]).concat({t,von,am:now}),gelesen:true}:{antwort:t,antwortVon:von,antwortAm:now,gelesen:true});pushQ(nid("q"),{art:"antwort",r:x.r})};
+/* Angefangene Antworten je Nachricht merken, damit sie beim Neuzeichnen stehen bleiben */
+document.addEventListener("input",(e)=>{const t=e.target;if(t&&t.matches&&t.matches("#fb [data-fbt]"))V.ftx[t.closest("[data-fid]").dataset.fid]=t.value});
 async function fbReply(x,t){
-  try{await V.fbAnswer(x,t);msg("Antwort gesendet. Sie erscheint im Link unter „Nachricht“.")}catch(e){msg("Das konnte nicht gesendet werden.",true)}}
+  try{await V.fbAnswer(x,t);delete V.ftx[x.id];const c=[...document.querySelectorAll("#fb [data-fid]")].find((y)=>y.dataset.fid===x.id),ta=c&&c.querySelector("[data-fbt]");if(ta)ta.value="";V.fsel=null;V.fbDraw();msg("Antwort gesendet. Sie erscheint im Link unter „Nachricht“.")}catch(e){msg("Das konnte nicht gesendet werden.",true)}}
 document.addEventListener("click",async(e)=>{
   const el=sec(),fe=fsec(),fw=document.getElementById("vdw");document.querySelectorAll("#v .vd-more[open]").forEach((d)=>{if(!d.contains(e.target))d.open=false});if(!e.target.closest||!((fw&&fw.contains(e.target))||(el&&el.contains(e.target))||(fe&&fe.contains(e.target))))return;const q=(s)=>e.target.closest(s);
   let b;
   if((b=q("[data-vt]"))){V.tab=b.dataset.vt;draw();return}
-  if((b=q("[data-ft]"))){V.ftab=b.dataset.ft;V.armed=null;drawFb();return}
-  if((b=q("[data-vco]"))){V.auto=false;V.sel=b.dataset.vco;V.seen("c",V.sel);V.tab="c";V.repTo=null;V.armed=null;const n=document.querySelector('nav button[data-s="v"]');n&&n.click();setTimeout(()=>{const d=$("#vddet");if(d&&window.innerWidth<900)d.scrollIntoView({block:"start"})},50);return}
+  if((b=q("[data-ft]"))){V.ftab=b.dataset.ft;V.fsel=null;V.fneu.clear();window.__hnWeg();V.armed=null;drawFb();return}
+  if((b=q("[data-fsel]"))){V.fsel=b.dataset.fsel;window.__hnWeg();V.armed=null;drawFb();window.scrollTo(0,0);return}
+  if(q("#fbauf")){document.getElementById("hngo").click();const a=document.getElementById("hnart");a.value="a";a.dispatchEvent(new Event("change",{bubbles:true}));return}
   if(q("#vdnew")){V.edit="neu";CVF.file=null;CVF.del=false;fenster(formHtml());return}
   if(q("#vdcancel")||q("[data-vdx]")){V.edit=null;CVF.file=null;CVF.del=false;fenster("");return}
   if((b=q("#vdmore"))){const m=$("#vdmehr");m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden));return}
@@ -3014,9 +3038,10 @@ document.addEventListener("click",async(e)=>{
   if(q("[data-vname]")){const n=prompt("Dein Name bei Antworten:",myName());if(n&&n.trim()){ls.set("u13vname",n.trim().slice(0,40));draw()}return}
   if(q("#vdrs")){postKom();return}
   const card=q("[data-fid]");if(card){const x=V.fb.find((f)=>f.id===card.dataset.fid);if(!x)return;
-    if(q("[data-fbg]")){db.doc("fbin/"+x.id).update({gelesen:true}).catch(()=>{});return}
+    if(q("[data-fbo]")){V.fsel=null;db.doc("fbin/"+x.id).update({gelesen:false}).catch(()=>{});return}
+    if(q("[data-fbg]")){V.fsel=null;db.doc("fbin/"+x.id).update({gelesen:true}).catch(()=>{});return}
     if(q("[data-fbr]")){const t=card.querySelector("[data-fbt]").value.trim();if(t)fbReply(x,t);return}
-    if(q("[data-fbd]")){const k="f"+x.id;if(V.armed!==k){V.armed=k;drawFb();return}V.armed=null;save("fbin",x.id,null);return}}
+    if(q("[data-fbd]")){const k="f"+x.id;if(V.armed!==k){V.armed=k;drawFb();return}V.armed=null;V.fsel=null;save("fbin",x.id,null);return}}
 });
 document.addEventListener("keydown",(e)=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&e.target&&e.target.id==="vdrt")postKom()});
 document.addEventListener("change",(e)=>{const t=e.target;if(!t||t.id!=="vdvf")return;const f=t.files&&t.files[0];if(!f)return;
@@ -3669,18 +3694,14 @@ const reqText=(o)=>"möchte bei „"+(o.p.titel||"Eigentraining")+"“ "+inSt(st
 function reqRows(list,small){return list.map((o)=>'<div class="et-row et-req"><div class="et-m"><b>'+E(pName(o.z.pid))+"</b> "+E(reqText(o))+(grund(o)?'<div class="et-grund"><span class="note">Warum:</span> „'+E(grund(o))+"“</div>":"")+(small?"":'<div class="note">'+E(o.x.von&&o.x.rolle==="e"?"Gesendet von "+o.x.von+" (Elternteil)":"")+"</div>")+"</div>"
   +(!canEdit()?"":UI.no===o.x.id?noForm(o):'<button class="btn" data-etok="'+E(o.x.id)+'" style="background:var(--g);color:#fff;border-color:var(--g)">Ja</button><button class="btn" data-etno="'+E(o.x.id)+'">Nein</button>')+"</div>").join("")}
 /* „Nein“: ohne Text nur die Benachrichtigung, dass der Spieler in seiner Stufe bleibt; schreibt der Trainer etwas, geht genau dieser Text als Antwort raus (Phil 11.11.) */
-const altSt=(o)=>stName(o.p,Math.min(+o.z.st||0,nS(o.p)-1));
 const noForm=(o)=>'<div class="et-no" style="flex-basis:100%"><textarea data-etnt rows="2" maxlength="500" placeholder="Nachricht dazu (freiwillig)" style="width:100%;box-sizing:border-box">'+E(UI.noT||"")+'</textarea>'
-  +'<div class="note">Ohne Text bekommt '+E(pName(o.z.pid))+" nur die Benachrichtigung, dass er bei "+E(altSt(o))+" bleibt.</div>"
   +'<div class="bar" style="margin:6px 0 0"><button class="btn" data-etnc>Abbrechen</button><button class="btn" data-etnj="'+E(o.x.id)+'">Ablehnen</button></div></div>';
 async function answer(fid,yes,txt){
   const o=ET.requests().find((r)=>r.x.id===fid),V=window.__vid;if(!o||!V||!V.fbAnswer||!canEdit())return;
   const plan=o.p.titel||"Eigentraining",neu=stName(o.p,o.st),alt=stName(o.p,Math.min(+o.z.st||0,nS(o.p)-1));
   try{
-    if(yes){await save("etzu",o.z.id,{...strip(o.z),st:o.st,ab:null});await V.fbAnswer(o.x,"Passt! Ab jetzt machst du bei „"+plan+"“ "+neu+". Das steht gleich auch in deinem Link.")}
-    else{await save("etzu",o.z.id,{...strip(o.z),ab:{s:o.st,am:new Date().toISOString()}});txt=String(txt||"").trim();
-      if(txt)await V.fbAnswer(o.x,txt);
-      else{const Q=window.__pushQ;if(Q&&o.x.r)Q.add("q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{art:"antwort",r:o.x.r,tx:"Du bleibst bei „"+plan+"“ erst noch bei "+alt+"."})}}
+    if(yes){await save("etzu",o.z.id,{...strip(o.z),st:o.st,ab:null});await V.fbAnswer(o.x,"Ja")}
+    else{await save("etzu",o.z.id,{...strip(o.z),ab:{s:o.st,am:new Date().toISOString()}});await V.fbAnswer(o.x,String(txt||"").trim()||"Nein")}
     await db.doc("fbin/"+o.x.id).update({et:yes?"ja":"nein",gelesen:true});o.x.et=yes?"ja":"nein";if(!yes){UI.no=null;UI.noT=""}
     pubSoon();window.__toast&&window.__toast(yes?pName(o.z.pid)+" ist jetzt in "+neu+".":"Abgelehnt. "+pName(o.z.pid)+" bleibt in "+alt+".")}
   catch(e){window.__toast&&window.__toast("Das hat nicht geklappt. Bitte noch einmal versuchen.",true)}
@@ -3724,7 +3745,9 @@ function render(){
     +'<p class="note" id="etmsg"'+(UI.bad?' style="color:var(--r)"':"")+">"+E(UI.msg)+"</p>";
   if(UI.zf)zFormFill();
 }
-ET.refresh=()=>{if(!ET.on()){gate();return}try{seg();render();startRows();profCard()}catch(e){try{console.error(e)}catch(x){}}};
+/* Stufen-Wunsch mit Ja/Nein direkt in der Nachricht (videos.js) */
+ET.reqFor=(id)=>{const r=ET.on()?ET.requests().filter((o)=>o.x.id===id):[];return r.length?reqRows(r,true):""};
+ET.refresh=()=>{const V=window.__vid;V&&V.fbDraw&&V.fbDraw();if(!ET.on()){gate();return}try{seg();render();startRows();profCard()}catch(e){try{console.error(e)}catch(x){}}};
 
 /* --- Formular Plan --- */
 function pForm(){const f=UI.pf;
@@ -3799,7 +3822,7 @@ document.addEventListener("click",async(e)=>{
   if(!e.target.closest)return;const q=(s)=>e.target.closest(s);let b;
   if((b=q("[data-etm]"))){setMode(b.dataset.etm);return}
   if((b=q("[data-etok]"))){b.disabled=true;await answer(b.dataset.etok,true);return}
-  if((b=q("[data-etno]"))){if(!canEdit())return;UI.no=b.dataset.etno;UI.noT="";UI.force=true;ET.refresh();const r=b.isConnected?null:document.querySelector((document.getElementById("etw")&&!document.getElementById("etw").hidden?"#etw":"#etst")+" [data-etnt]");r&&r.focus();return}
+  if((b=q("[data-etno]"))){if(!canEdit())return;UI.no=b.dataset.etno;UI.noT="";UI.force=true;ET.refresh();const r=b.isConnected?null:document.querySelector((document.getElementById("etw")&&!document.getElementById("etw").hidden?"#etw":document.getElementById("fb")&&!document.getElementById("fb").hidden?"#fb":"#etst")+" [data-etnt]");r&&r.focus();return}
   if(q("[data-etnc]")){UI.no=null;UI.noT="";UI.force=true;ET.refresh();return}
   if((b=q("[data-etnj]"))){const t=b.closest(".et-no")&&b.closest(".et-no").querySelector("[data-etnt]");b.disabled=true;await answer(b.dataset.etnj,false,t?t.value:UI.noT);return}
   if((b=q("[data-etgo]"))){ET.show();return}
@@ -3889,7 +3912,7 @@ const pend=(pid,x)=>{const p=ls.get("u13etw."+pid+"."+x.i,null);if(!p)return nul
 ET.ueb=(d,pid,r)=>{if(!d||!d.et||!d.et.length)return"";VX.d=d;VX.pid=pid;css();const t=tdy(),V=window.__vid,canAsk=!!(r&&r.r==="s"&&d.fk&&window.__vidNet&&V&&V.fbSend);
   return'<div class="card" id="vetc" style="margin:0 0 12px"><h3 style="margin-top:0">Eigentraining</h3>'+d.et.map((x)=>{const n=x.s.length,nx=(x.d||[]).find((y)=>y>=t),p=pend(pid,x),nxt=x.c+1<n?x.c+1:-1;
     const ask=!canAsk||nxt<0?"":p?'<div class="note" style="margin-top:6px">Deine Anfrage für <b>'+E(x.s[p.s])+"</b> ist beim Trainer. Er meldet sich bei dir.</div>"
-      :(x.ab&&x.ab.s===nxt?'<div class="note" style="margin-top:6px">Dein Trainer möchte, dass du noch bei <b>'+E(x.s[x.c])+"</b> bleibst. Bleib dran!</div>":"")+'<div class="bar" style="margin:6px 0 0"><button class="btn" data-etw="'+E(x.i)+'">Ich möchte '+E(inSt(x.s[nxt]))+"</button></div>";
+      :(x.ab&&x.ab.s===nxt?'<div class="note" style="margin-top:6px">Antwort vom Trainer: <b>Nein</b></div>':"")+'<div class="bar" style="margin:6px 0 0"><button class="btn" data-etw="'+E(x.i)+'">Ich möchte '+E(inSt(x.s[nxt]))+"</button></div>";
     return'<div class="vd-row" style="display:block"><b>'+E(x.t)+"</b>"+(n>1?' <span class="pill">'+E(x.s[x.c])+" von "+n+"</span>":"")
       +'<div class="note">'+E(tageTxt(x.w))+(x.b?" · bis "+E(dm(x.b)):"")+"</div>"+(x.h?'<div style="margin-top:4px;white-space:pre-wrap">'+E(x.h)+"</div>":"")
       +'<div style="margin-top:4px">'+(nx?"Nächstes Mal: <b>"+E(dsh(nx))+"</b>":"Keine weiteren Tage geplant.")+"</div>"
