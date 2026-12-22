@@ -107,7 +107,7 @@ body.bgimg main>section>.kpis{background:none}body.bgimg .hl{display:none}body.b
 /* Konto mit Spieler und Elternteil: Wechsel oben rechts (web.js kPick), Personen in den Einstellungen */#vkw{display:flex;align-items:center;gap:7px;border-radius:999px;padding:4px 10px 4px 4px;min-height:40px;font-weight:600;flex:none;margin:0;white-space:nowrap}.vh #vkw img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}.vkwa{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--grs);color:var(--tx)}.vkwa.e{background:var(--ac);color:#fff}#vkw[aria-expanded="true"] .chv{transform:rotate(180deg)}#vkwm{position:fixed;z-index:60;width:260px;max-width:calc(100vw - 16px);margin:0;padding:6px;box-shadow:var(--shadow-pop,0 12px 34px rgba(0,0,0,.22))}.vkwr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}.vkwr.on{background:var(--acs)}.vkwr .sy{color:var(--ac)}@media(max-width:600px){.vh:has(#vkw)>div{flex:1 1 0}}
 @media(max-width:760px){nav{-webkit-overflow-scrolling:touch;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button[data-s="h"]{position:sticky;left:0;z-index:3;background:var(--card);box-shadow:8px 0 8px -6px rgba(0,0,0,.25)}}
 .etb{margin:0 0 14px}.etb button{flex:1;min-width:0}@media(max-width:600px){.seg.etb{flex-wrap:wrap;gap:6px}.seg.etb button{flex:1 1 auto;border:1px solid var(--ln);border-radius:9px;white-space:nowrap}.seg.etb button.on{border-color:var(--ac)}}.etp>.card{margin:0 0 12px!important}.etp>.gr{margin:0 0 12px}@media(min-width:601px){#hg{grid-template-columns:repeat(2,minmax(0,1fr))}#hg>.hgT{order:1}#hg>.hgG{order:2}#hg>.wnc{order:3}#hg>.hgZ{order:4}#hg>.hgN{order:5}}@media(min-width:1600px){#hg{grid-template-columns:repeat(4,minmax(0,1fr))}#hg>.wnc{order:0}}
-#mhn[aria-expanded="true"]{background:var(--acs);border-color:var(--ac)}#lkh.hnro>.bar,#lkh.hnro>#hnpw,#lkh.hnro .rm{display:none!important}
+#mhn[aria-expanded="true"]{background:var(--acs);border-color:var(--ac)}#lkh.hnro #hnqw,#lkh.hnro #hnneu,#lkh.hnro #hnform,#lkh.hnro .rm{display:none!important}
 body.scoutonly nav button:not([data-s="k"]){display:none!important}body.scoutonly #lkw,body.scoutonly #bkw,body.scoutonly #ccw{display:none!important}/* Nur eine Kaderplanung: kein Scouting, keine neue Planung, nichts löschen */body.kplan #k [data-ka=np],body.kplan #k [data-ka=slnew],body.kplan #k [data-ka=slo],body.kplan #k [data-ka=sf],body.kplan #k [data-ka=pdl],body.kplan #k [data-ka=pdel],body.kplan #k [data-ka=archplan],body.kplan #k [data-ka=delplan],body.kplan #k [data-ka=kaus],body.kplan #k [data-ka=own],body.kplan #k [data-kt=obs],body.kplan #k [data-kt=ver],body.kplan #k [data-kt=in]{display:none!important}
 body.kaus nav button[data-s="k"],body.kaus #hn [data-go="k"],body.kaus #k{display:none!important}
 #abseg[hidden],#abseg [hidden]{display:none!important}body.bwaus #abseg [data-bwv="w"],body.bwaus #a_w,body.bwaus #bwt,body.bwaus [data-bwopen]{display:none!important}
@@ -424,20 +424,51 @@ details.vnmore>summary{list-style:none;cursor:pointer;display:inline-flex;align-
 <section id="liga" hidden></section>
 <section id="v" hidden></section>
 <section id="fb" hidden></section>
+<style>
+#mbar .mfold{order:3;flex:none}#mbar #mhn{order:4}#mbar #mnew{order:5}
+#m .mfold>summary{font-size:0}#m .mfold>summary::before{content:"Export";font-size:14px}
+#mt td:nth-child(2){font-weight:inherit}
+.mint{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:var(--grs);color:var(--mu);font-size:12px;font-weight:500}
+#mt tr.mzu td{text-align:left!important;color:var(--mu);cursor:pointer;padding:10px 12px}
+@media(min-width:761px) and (max-width:1100px){#mt th,#mt td{padding-left:7px;padding-right:7px}#mt td:nth-child(3),#mt td:nth-child(5){white-space:normal}}
+#med .edsec,#pn_d .edsec{font-weight:700;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+#med .edr,#pn_d .edr{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}#med .edr>label.gr1,#pn_d .edr>label.gr1{flex:1 1 200px;min-width:0}#med .edr>label.gr1 input,#pn_d .edr>label.gr1 input,#pn_d .edr>label.gr1 select{width:100%!important;box-sizing:border-box}
+#med .med-box,#pn_d .med-box{display:block}#med [hidden],#pn_d [hidden],#lkh [hidden]{display:none!important}
+.edft{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+#med .edcb{display:flex;gap:8px;align-items:center;flex:1 1 100%}
+#pn_d .edr label.note,#hnform .bar>label.note{display:block}#pn_d .edr{gap:12px}#dl table{width:100%}#dl tr[data-dde]{cursor:pointer}
+#lkh.qa>.qa-box{width:min(620px,calc(100% - 24px));display:block}#lkh .hn{margin:0 0 10px}
+@media(max-width:760px){
+ #mbar{gap:8px 10px}#mbar #mm{flex:1;min-width:0}#mbsp{flex:0 0 100%!important;height:0;order:2}#mbar{gap:8px 8px}#mbar #mnew{order:3;flex:1 1 auto;padding:0 8px;font-size:14px}#mbar #mhn{order:4;padding:0 9px;font-size:14px}#mbar .mfold>summary{padding:0 10px}#mbar .mfold{order:5;flex:none!important;margin:0;position:static!important}#mbar{position:relative;z-index:8}#mbar .mfold[open]{border:0;padding:0;background:none;box-shadow:none}#mbar .mfold[open]>summary{margin:0}
+ #mbar .ar{order:0}#mbar #mm{order:1}#mbar .ar.nx{order:1}
+ #mbar .mfold>.mfin{position:absolute;right:0;top:calc(100% + 6px);z-index:8;width:calc(100vw - 32px);box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+ #mt tr{display:flex!important;flex-wrap:wrap;gap:2px 10px!important;padding:10px 84px 10px 12px!important;position:relative}
+ #mt tr>td:nth-child(2){text-align:left!important;font-weight:inherit}
+ #mt tr>td:nth-child(3){flex:1 0 100%;min-width:0}
+ #mt tr>td:nth-child(5){text-align:left!important;flex:1 1 0;min-width:0}
+ #mt tr>td:nth-child(6){position:absolute;right:8px;top:50%;transform:translateY(-50%);white-space:nowrap}
+ #mt tr:has(>th){display:none!important}
+ #mt tr.mzu{display:block!important;padding:0!important}#mt tr.mzu td{padding:9px 12px;display:block}
+ #dl table,#dl tbody{display:block}#dl tr:has(>th){display:none}#dl tr{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:9px 0;border-bottom:1px solid var(--ln)}#dl tr:last-child{border:0}
+ #dl td{display:block;border:0;padding:0;white-space:normal;background:none!important}#dl td:nth-child(1){font-weight:600;white-space:nowrap}#dl td:nth-child(3){order:4;color:var(--mu);text-align:right!important}#dl td:nth-child(4){order:3}
+ #med .med-box,#pn_d .med-box{padding-bottom:0}.edft{position:sticky;bottom:0;background:var(--card);padding:12px 0;margin-top:12px;z-index:2}
+}
+</style>
 <section id="m" hidden><h2>Termine</h2>
-<div class="card" style="margin-bottom:14px"><h3>Neu anlegen</h3><div class="bar" style="margin:0"><button class="btn" id="mnew" style="background:var(--ac);color:#fff;border-color:var(--ac)">＋ Neu anlegen</button><button class="btn" id="mser" hidden><i class=sy data-sy=serie></i> Serie</button><button class="btn" id="mdn" hidden>＋ Dienst</button><button class="btn" type="button" id="mhn" aria-expanded="false" aria-controls="lkh"><i class=sy data-sy=pin></i> Hinweise</button></div>
-<div id="med" hidden></div><div id="mse" hidden></div><div id="pn_d" hidden><h3 style="margin-top:14px">Dienst</h3><p class="note" style="margin-top:0">Material-, Leibchen-, Obst-&Gemüse-Dienst usw. – erscheinen im Wochenplan. Trikotnummern in den Stammdaten (Spalte „Nr.“).</p><div id="df"></div></div>
-</div>
-<div class="card" id="lkh" hidden style="margin-bottom:14px"><h3>Hinweise in Spielerlinks</h3><div id="hnl"></div><div class="bar" id="hnqw" hidden style="margin:8px 0 0"><label class="note"><input type="checkbox" id="hnq"> Erledigt-Anzeige auch im Spielerlink</label></div>
-<div class="bar" style="margin:12px 0 0;align-items:flex-start"><div style="flex:1;min-width:240px"><div class="note" id="hntl">Hinweis</div><div class="hntb"><div class="seg" role="toolbar" aria-label="Schrift"><button type="button" data-hnfx="bold" title="Fett (⌘B / Strg+B)" aria-label="Fett"><b>B</b></button><button type="button" data-hnfx="italic" title="Kursiv (⌘I / Strg+I)" aria-label="Kursiv"><i>I</i></button><button type="button" data-hnfx="underline" title="Unterstrichen (⌘U / Strg+U)" aria-label="Unterstrichen"><u>U</u></button><button type="button" data-hnbul title="Aufzählung (Enter = nächster Punkt, 2× Enter = Ende)" aria-label="Aufzählung">•</button></div><button class="btn" type="button" id="hnlk" title="Link einfügen (⌘K / Strg+K)"><i class=sy data-sy=link></i> Link einfügen</button></div><div id="hnt" class="hned" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="hntl" data-ph="z. B. Training fällt am Freitag aus"></div><div class="bar" id="hnlf" hidden style="margin:6px 0 0;align-items:flex-end"><label class="note">Adresse<br><input id="hnlu" style="width:220px;max-width:100%" autocomplete="off" inputmode="url" placeholder="https://…"></label><label class="note">Text im Hinweis<br><input id="hnln" style="width:220px;max-width:100%" autocomplete="off" placeholder="z. B. Anmeldung"></label><button class="btn" type="button" id="hnlc">Abbrechen</button><button class="btn" type="button" id="hnli">Einfügen</button></div></div><label class="note">Farbe<br><select autocomplete="off" id="hnf"><option value="blau">Blau – Info</option><option value="gelb">Gelb – Achtung</option><option value="rot">Rot – Wichtig</option><option value="gruen">Grün – Positiv</option></select></label><label class="note" style="display:none">Anzeigen bei<br><select autocomplete="off" id="hnw"><option value="alle">Gesamter Link</option><option value="plan">Nur Terminpläne</option></select></label><label class="note">Für wen?<br><select autocomplete="off" id="hnr"><option value="a">Alle</option><option value="s">Nur Spieler</option><option value="e">Nur Eltern</option></select></label><label class="note">Art<br><select autocomplete="off" id="hnart"><option value="h">Hinweis</option><option value="a">Aufgabe</option><option value="c">Aufgabe mit Abhaken</option></select></label><label class="note" id="hnrpw" style="display:none">Antworten<br><select autocomplete="off" id="hnrp"><option value="">Keine Antworten</option><option value="t">Nur an die Trainer</option><option value="a">Für alle mit der Aufgabe sichtbar</option></select></label></div>
+<div id="med" hidden></div><div id="mse" hidden></div><div id="pn_d" hidden><div class="qa-bg" data-dnx></div><div class="qa-box med-box" role="dialog" aria-modal="true"><h3 id="dnh">Neuer Dienst</h3><div id="df"></div></div></div>
+<div id="lkh" class="qa" hidden><div class="qa-bg" data-hnzu></div><div class="qa-box med-box" role="dialog" aria-modal="true" aria-labelledby="hnh"><h3 id="hnh" style="margin-bottom:14px">Hinweise</h3><div id="hnl"></div><div class="bar" id="hnqw" hidden style="margin:8px 0 0"><label class="note"><input type="checkbox" id="hnq"> Erledigt-Anzeige auch im Spielerlink</label></div><span class="note" id="hnm"></span>
+<div class="edft" id="hnkn"><button class="btn" type="button" data-hnzu>Schließen</button><span style="flex:1"></span><button class="btn" type="button" id="hnneu" style="background:var(--ac);color:#fff;border-color:var(--ac)">＋ Neuer Hinweis</button></div>
+<div id="hnform" hidden><div class="bar" style="margin:12px 0 0;align-items:flex-start"><div style="flex:1;min-width:240px"><div class="note" id="hntl">Hinweis</div><div class="hntb"><div class="seg" role="toolbar" aria-label="Schrift"><button type="button" data-hnfx="bold" title="Fett (⌘B / Strg+B)" aria-label="Fett"><b>B</b></button><button type="button" data-hnfx="italic" title="Kursiv (⌘I / Strg+I)" aria-label="Kursiv"><i>I</i></button><button type="button" data-hnfx="underline" title="Unterstrichen (⌘U / Strg+U)" aria-label="Unterstrichen"><u>U</u></button><button type="button" data-hnbul title="Aufzählung (Enter = nächster Punkt, 2× Enter = Ende)" aria-label="Aufzählung">•</button></div><button class="btn" type="button" id="hnlk" title="Link einfügen (⌘K / Strg+K)"><i class=sy data-sy=link></i> Link einfügen</button></div><div id="hnt" class="hned" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="hntl" data-ph="z. B. Training fällt am Freitag aus"></div><div class="bar" id="hnlf" hidden style="margin:6px 0 0;align-items:flex-end"><label class="note">Adresse<br><input id="hnlu" style="width:220px;max-width:100%" autocomplete="off" inputmode="url" placeholder="https://…"></label><label class="note">Text im Hinweis<br><input id="hnln" style="width:220px;max-width:100%" autocomplete="off" placeholder="z. B. Anmeldung"></label><button class="btn" type="button" id="hnlc">Abbrechen</button><button class="btn" type="button" id="hnli">Einfügen</button></div></div></div>
 <div style="margin:10px 0 0"><div class="note" style="margin:0 0 4px">Wer bekommt den Hinweis?</div><div class="seg" id="hnan" style="margin:0 0 6px"><button type="button" data-hnan="alle" class="on">Ganze Mannschaft</button><button type="button" data-hnan="ein">Einzelne Spieler</button></div><div class="hnps" id="hnps" hidden></div></div>
-<div class="bar" style="margin:8px 0 0"><label class="note">Sichtbar ab (optional)<br><input type="date" id="hnv"></label><label class="note">Sichtbar bis (optional)<br><input type="date" id="hnb"></label></div><p class="note" id="hnah" hidden style="margin:4px 0 0">Bei Aufgaben ist „Sichtbar bis“ die Frist (im Link: „bis Fr. 31.10.“). Vor „Sichtbar ab“ sieht niemand etwas.</p>
+<div class="bar" style="margin:12px 0 0;align-items:flex-end"><label class="note">Art<br><select autocomplete="off" id="hnart"><option value="h">Hinweis</option><option value="a">Aufgabe</option><option value="c">Aufgabe mit Abhaken</option></select></label><label class="note" id="hnrpw" style="display:none">Antworten<br><select autocomplete="off" id="hnrp"><option value="">Keine Antworten</option><option value="t">Nur an die Trainer</option><option value="a">Für alle mit der Aufgabe sichtbar</option></select></label><label class="note">Sichtbar bis<br><input type="date" id="hnb"></label></div>
+<div style="margin-top:12px"><button class="btn" type="button" id="hnmehr">Mehr Angaben ›</button></div>
+<div id="hnmb" hidden><div class="bar" style="margin:12px 0 0;align-items:flex-end"><label class="note">Farbe<br><select autocomplete="off" id="hnf"><option value="blau">Blau – Info</option><option value="gelb">Gelb – Achtung</option><option value="rot">Rot – Wichtig</option><option value="gruen">Grün – Positiv</option></select></label><label class="note" style="display:none">Anzeigen bei<br><select autocomplete="off" id="hnw"><option value="alle">Gesamter Link</option><option value="plan">Nur Terminpläne</option></select></label><label class="note">Für wen?<br><select autocomplete="off" id="hnr"><option value="a">Alle</option><option value="s">Nur Spieler</option><option value="e">Nur Eltern</option></select></label><label class="note">Sichtbar ab (optional)<br><input type="date" id="hnv"></label></div></div>
 <div id="hnpw" style="display:none;margin:10px 0 0"><div class="note" style="margin-bottom:4px">Nur in diesen Monaten (leer = in allen)</div><div class="chips" id="hnmo" style="flex-wrap:wrap"></div><label class="note" style="display:block;margin-top:8px">Und/oder nur in diesen Kalenderwochen (z. B. 41 oder 43–45, 48)<br><input id="hnkw" style="width:220px" autocomplete="off" placeholder="leer = in allen"></label><p class="note" id="hnph" style="margin:6px 0 0">Der Hinweis erscheint nur, wenn der angezeigte Monat bzw. die angezeigte Woche dazu passt. Beispiel: „November“ → im Novemberplan und in allen Wochen, die in den November fallen.</p></div>
-<div class="bar" style="margin:10px 0 0"><button class="btn" id="hnc" hidden>Abbrechen</button><button class="btn" id="hna" style="background:var(--ac);color:#fff;border-color:var(--ac)">＋ Hinweis speichern</button><span class="note" id="hnm"></span></div></div>
+<div class="edft" style="justify-content:flex-end"><button class="btn" id="hnc">Abbrechen</button><button class="btn" id="hna" style="background:var(--ac);color:#fff;border-color:var(--ac)">Speichern</button></div></div></div></div>
 <div class="card" style="margin-bottom:14px"><h3>Export für Eltern und Trainer</h3><div class="bar"><label class="note">Fassung <select autocomplete="off" id="mv"><option value="Eltern">Eltern (ohne Geburtstage, Schwerpunkte, interne Termine)</option><option value="Trainer">Trainer (alles)</option></select></label><label class="note">Modus <select autocomplete="off" class="xthp"><option value="light">Hell</option><option value="dark">Dunkel</option></select></label></div>
 <div class="bar"><span class="note" style="min-width:240px">Monatsplan (A4 hoch): <b id="xmlab"></b></span><div class="seg" id="xmo"><button data-f="png">PNG</button><button data-f="jpg">JPG</button><button data-f="pdf">PDF</button></div></div>
 <div class="bar"><span class="note" style="min-width:240px">Wochenplan:</span><span class="wnav"><button class="btn ar" id="mwp" aria-label="Vorherige Woche">◀︎</button><select autocomplete="off" id="mw" aria-label="Kalenderwoche"></select><button class="btn ar nx" id="mwn" aria-label="Nächste Woche">▶︎</button></span><div class="seg" id="xwo"><button data-f="png">PNG</button><button data-f="jpg">JPG</button><button data-f="pdf">PDF</button></div></div></div>
-<div class="bar"><button class="btn ar" id="mprev" aria-label="Vorheriger Monat">◀︎</button><select autocomplete="off" id="mm" aria-label="Monat"></select><button class="btn ar nx" id="mnext" aria-label="Nächster Monat">▶︎</button><button type="button" class="btn lgq" data-lgq="ml" aria-label="Legende" aria-expanded="false">?</button></div>
+<div class="bar" id="mbar"><button class="btn ar" id="mprev" aria-label="Vorheriger Monat">◀︎</button><select autocomplete="off" id="mm" aria-label="Monat"></select><button class="btn ar nx" id="mnext" aria-label="Nächster Monat">▶︎</button><span id="mbsp" style="flex:1"></span><button class="btn" id="mser" hidden></button><button class="btn" id="mdn" hidden></button><button class="btn" type="button" id="mhn" aria-expanded="false" aria-controls="lkh"><i class=sy data-sy=pin></i> Hinweise</button><button class="btn" id="mnew" style="background:var(--ac);color:#fff;border-color:var(--ac)">＋ Neu anlegen</button></div>
 <div class="leg" id="ml"></div><div class="card tw" style="padding:0"><table id="mt"></table></div>
 <div class="card" style="margin-top:14px"><h3>Dienste</h3><div class="tw" id="dl"></div></div>
 </section>
@@ -706,7 +737,7 @@ details.vnmore>summary{list-style:none;cursor:pointer;display:inline-flex;align-
       if(had){(ph()?had:had.querySelector(".bar")||had).appendChild(b);return}   /* ganze Zeile, damit Beschriftung und Auswahl zusammenbleiben */
       const d=document.createElement("details");d.className="mfold";d.innerHTML=MF+'<div class="bar"></div>';
       const box=d.querySelector(".bar");kids.forEach((c)=>{if(mark.has(c))box.appendChild(c)});b.appendChild(d)});
-    if(!ph())document.querySelectorAll("main section").forEach((sec)=>{
+    document.querySelectorAll("main section").forEach((sec)=>{if(ph()&&sec.id!=="m")return;
       const nav=[...sec.querySelectorAll(".bar")].find((b)=>!b.closest(".card,details,.qa-box")&&b.querySelector(":scope>.btn.ar"));if(!nav)return;
       nav.querySelectorAll(":scope>details.mfold").forEach((x)=>x.classList.add("mfr"));
       const d=[...sec.querySelectorAll("details.mfold")].find((x)=>x.parentNode!==nav&&!x.closest(".qa-box,#gd"));if(!d)return;
@@ -715,6 +746,10 @@ details.vnmore>summary{list-style:none;cursor:pointer;display:inline-flex;align-
   }
   setInterval(fold,800);
 })();
+/* Aufklapp-Feld „Export“ (schwebt über der Seite): Klick daneben oder ESC klappt es zu, nicht mitten in der Seite aufgeklappte */
+if(typeof document!=="undefined"){const mfZu=(t)=>{let n=0;document.querySelectorAll("details.mfold[open]").forEach((d)=>{const k=d.lastElementChild;if(t&&d.contains(t)||!k||getComputedStyle(k).position!=="absolute")return;d.open=false;n++});return n};
+document.addEventListener("click",(e)=>{if(e.isTrusted)mfZu(e.target)},true);
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&e.isTrusted&&!e.defaultPrevented&&mfZu(null))e.preventDefault()})}
 </script><script>/* Datum und Uhrzeit am Computer tippen wie im Clip-Formular (Videos):
    Auf Geräten mit Maus werden alle Felder type=date/time zu Textfeldern TT.MM.JJJJ / HH:MM,
    nach zwei Ziffern springt es automatisch weiter ("1800" wird "18:00").
@@ -2013,7 +2048,11 @@ function hnD(s){return s?s.slice(8)+"."+s.slice(5,7)+"."+s.slice(0,4):""}
 /* Hinweise liegen unter Termine → „Hinweise“ (auf- und zuklappbar). Bearbeiten nur, wer schreiben darf. */
 function hnCan(){return!document.body.classList.contains("ro")&&window.__ROLE!=="lesen"&&window.__ROLE!=="scout"}
 function hnAktiv(){const d=new Date(),p=(x)=>String(x).padStart(2,"0"),td=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());return hnList().filter((n)=>n.text&&(!n.von||n.von<=td)&&(!n.bis||n.bis>=td)).length}
-function hnOpen(auf){const c=$("#lkh"),b=$("#mhn");if(!c||!b)return;c.hidden=!auf;b.setAttribute("aria-expanded",String(auf))}
+/* Hinweise als Fenster: oben die Liste, das Formular erst nach „＋ Neuer Hinweis“ oder ✎, Seltenes unter „Mehr Angaben“ */
+function hnOpen(auf){const c=$("#lkh"),b=$("#mhn");if(!c||!b)return;if(auf)medShow("#lkh");else c.hidden=true;b.setAttribute("aria-expanded",String(auf))}
+function hnForm(auf){$("#hnform").hidden=!auf;$("#hnkn").hidden=auf;$("#hnl").hidden=auf;$("#hnh").textContent=auf?(hnEdit?"Hinweis bearbeiten":"Neuer Hinweis"):"Hinweise";$("#hnqw").hidden=auf||!hnList().some((n)=>n.art==="c");$("#hnmb").hidden=true;$("#hnmehr").textContent="Mehr Angaben ›"}
+function hinwNeu(){hnOpen(true);renderHints();hnReset();$("#hnm").textContent="";hnForm(true)}
+function hnZu(){hnReset();$("#hnm").textContent="";hnForm(false);hnOpen(false)}
 /* Ein Hinweis als Karte (Termine → Hinweise und Eingang → Aufgaben); knoepfe = HTML der Knöpfe rechts */
 function hnItem(n,knoepfe){return '<div class="hn '+(HNF[n.farbe]||HNF.blau)[0]+'" data-hnc="'+esc(n.id)+'" style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+rtHtml(n.text)+'</div><div class="note" style="margin-top:4px">'+(n.art==="a"?"Aufgabe · ":n.art==="c"?"Aufgabe mit Abhaken · ":"")+(hnAntw(n)?(n.rp==="t"?"Antworten nur an Trainer · ":"Antworten für alle sichtbar · "):"")+(Array.isArray(n.an)?"An: "+esc(hnNamen(n.an))+" · ":"")+(n.art==="a"||n.art==="c"?"":n.fuer==="s"?"Nur Spieler · ":n.fuer==="e"?"Nur Eltern · ":"")+(n.wo==="plan"?"Nur Terminpläne":"Gesamter Link")+" · "+(n.von||n.bis?"sichtbar "+(n.von?"ab "+hnD(n.von):"")+(n.von&&n.bis?" ":"")+(n.bis?"bis "+hnD(n.bis):""):"bis zum Entfernen sichtbar")+(n.wo==="plan"&&((n.pm||[]).length||n.pw)?" · nur "+((n.pm||[]).length?(n.pm||[]).map(hnMn).join(" + "):"")+((n.pm||[]).length&&n.pw?" und ":"")+(n.pw?"KW "+esc(n.pw):""):"")+'</div>'+(n.art==="c"?'<details class="hnst" data-hnst="'+esc(n.id)+'" style="margin-top:6px;white-space:normal"><summary class="note" style="cursor:pointer;color:var(--tx);font-weight:600">… erledigt</summary><div class="note"></div></details>':"")+(hnAntw(n)?'<details class="hnst" data-hnrp="'+esc(n.id)+'" style="margin-top:6px;white-space:normal"><summary class="note" style="cursor:pointer;color:var(--tx);font-weight:600"><i class=sy data-sy=sprech></i> Antworten …</summary><div class="note"></div></details>':"")+'</div>'+knoepfe+'</div>'}
 const hnHeute=()=>{const d=new Date(),p=(x)=>String(x).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())};
@@ -2023,7 +2062,7 @@ function renderHints(){
   /* Abgelaufene stehen im Eingang → Aufgaben */
   const op=hnOffen(r);r.innerHTML=(L.length?L.map((n)=>hnItem(n,'<button class="rm" data-hne="'+n.id+'" title="Bearbeiten">✎</button><button class="rm'+(hnArm===n.id?" arm":"")+'" data-hnd="'+n.id+'">'+(hnArm===n.id?"Wirklich entfernen?":"✕")+"</button>")).join(""):'<p class="note" style="margin:0">Aktuell kein Hinweis hinterlegt.</p>')
     +(x?'<button class="btn" type="button" data-hnein style="margin-top:8px">Abgelaufen ('+x+') in Nachrichten</button>':"");op();
-  const q=$("#hnqw");q.hidden=!A.some((n)=>n.art==="c");$("#hnq").checked=!!(D.config&&D.config.aufgQuote);
+  const q=$("#hnqw");q.hidden=!$("#hnform").hidden||!A.some((n)=>n.art==="c");$("#hnq").checked=!!(D.config&&D.config.aufgQuote);
   const eh=document.getElementById("ehn");if(eh)hnEingang(eh);
   hnShow();hnStatus();hnAntworten();
 }
@@ -2122,7 +2161,7 @@ let hnGoId=null;
 window.__hnGo=(id)=>{hnGoId=id;if(hnEListe().some((x)=>x.id===id)){hnSel=id;hnRep=null}};
 function hnGoNow(el){if(!hnGoId)return;const c=el.querySelector('#hned [data-hnc="'+CSS.escape(hnGoId)+'"]');hnGoId=null;if(!c)return;setTimeout(()=>c.scrollIntoView({block:"start"}),80)}
 document.addEventListener("click",(e)=>{const t=e.target.closest&&e.target.closest("[data-hnein],[data-hnre],[data-hnex]");if(!t)return;
-  if(t.dataset.hnein!=null){hnEOpen=true;window.__fbTab&&window.__fbTab("a");const b=document.querySelector('nav button[data-s="fb"]');if(b)b.click();return}
+  if(t.dataset.hnein!=null){{const c=document.getElementById("lkh"),b=document.getElementById("mhn");if(c&&b&&!c.hidden)b.click()}hnEOpen=true;window.__fbTab&&window.__fbTab("a");const b=document.querySelector('nav button[data-s="fb"]');if(b)b.click();return}
   const id=t.dataset.hnre||t.dataset.hnex,n=hnList().find((x)=>x.id===id);if(!n||!hnCan())return;
   if(t.dataset.hnre){cfgSave({hinweise:hnList().map((x)=>x.id===id?{...x,bis:null}:x)});hnPush(id,false,{...n,bis:null})}
   else if(hnEArm!==id){hnEArm=id}else{hnEArm=null;if(hnSel===id)hnSel=null;cfgSave({hinweise:hnList().filter((x)=>x.id!==id)});hnPush(id,null);if(n.rk)hnAntLoeschen(n)}
@@ -2146,13 +2185,13 @@ document.addEventListener("click",(e)=>{const b=e.target.closest&&e.target.close
   if(N[k]==="g"||N[k]==="v")delete N[k];else N[k]="g";D.config={...(D.config||{}),aufgNein:N};cfgSave({aufgNein:N});hnStatus();if(b.closest("#hnew")&&hnSel)hnELaden(hnSel,false)});
 function hnAnSet(alle,sel){document.querySelectorAll("#hnan button").forEach((x)=>x.classList.toggle("on",(x.dataset.hnan==="alle")===alle));const g=$("#hnps");g.hidden=alle;
   g.innerHTML=(typeof active==="function"?active():[]).map((p)=>'<label><input type="checkbox" value="'+esc(p.id)+'"'+((sel||[]).includes(p.id)?" checked":"")+">"+esc(p.vorname+" "+(p.name||""))+"</label>").join("")}
-function hnArtShow(){const h=$("#hnart").value==="h";$("#hnah").hidden=h;$("#hnrpw").style.display=h?"none":"";$("#hnr").parentElement.style.display=h?"":"none"}   /* Aufgaben sind immer nur für Spieler */
+function hnArtShow(){const h=$("#hnart").value==="h";$("#hnrpw").style.display=h?"none":"";$("#hnr").parentElement.style.display=h?"":"none"}   /* Aufgaben sind immer nur für Spieler */
 var hnMo=[];
 function hnMoN(){return["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"]}
 function hnMn(m){return hnMoN()[+m.slice(5)-1]+" "+m.slice(0,4)}
 function hnMonths(){const y=parseInt(((D.config&&D.config.saison)||"2026/27"),10)||2026,o=[];for(let i=0;i<12;i++){const mm=(6+i)%12+1,yy=i<6?y:y+1;o.push(yy+"-"+String(mm).padStart(2,"0"))}return o}
 function hnShow(){const p=$("#hnw").value==="plan";$("#hnpw").style.display=p?"block":"none";$("#hnmo").innerHTML=hnMonths().map((m)=>'<button type="button" data-hm="'+m+'" class="'+((hnMo||[]).includes(m)?"on":"")+'">'+hnMoN()[+m.slice(5)-1]+"</button>").join("")}
-function hnReset(){hnEdit=null;["#hnt","#hnv","#hnb","#hnkw"].forEach((q)=>$(q).value="");hnMo=[];$("#hnf").value="blau";$("#hnw").value="alle";$("#hnr").value="a";$("#hnart").value="h";$("#hnrp").value="";hnArtShow();hnAnSet(true,[]);$("#hna").textContent="＋ Hinweis speichern";$("#hnc").hidden=true;hnLkClose();hnShow()}
+function hnReset(){hnEdit=null;["#hnt","#hnv","#hnb","#hnkw"].forEach((q)=>$(q).value="");hnMo=[];$("#hnf").value="blau";$("#hnw").value="alle";$("#hnr").value="a";$("#hnart").value="h";$("#hnrp").value="";hnArtShow();hnAnSet(true,[]);hnLkClose();hnShow()}
 function hnLkClose(){$("#hnlf").hidden=true;$("#hnlu").value="";$("#hnln").value="";hnLkA=null}
 /* Hinweistext-Feld: Fett, kursiv, unterstrichen und Links sieht man direkt (wie in Word). Gespeichert wird weiter Text –
    **fett**, *kursiv*, __unterstrichen__, [Name](Adresse) –, den hnFmt im Link wieder anzeigt. $("#hnt").value liest und setzt diesen Text. */
@@ -2285,18 +2324,21 @@ document.addEventListener("click",(e)=>{const b=e.target.closest&&e.target.close
   else{if(!hnCan())return;const N={...aufNein()};if(d.aufv)N[d.aufn]=["e","g","v"].includes(d.aufv)?d.aufv:1;else delete N[d.aufn];D.config={...(D.config||{}),aufgNein:N};cfgSave({aufgNein:N});if(b.closest("#phnc"))hnProfil()}
   aufRender()});
 if(typeof renderProfile==="function"){const o=renderProfile;renderProfile=function(){const r=o.apply(this,arguments);try{hnProfil()}catch(e){}return r}}
-$("#mhn").addEventListener("click",()=>{hnOpen($("#lkh").hidden);if(!$("#lkh").hidden)renderHints()});
-$("#hngo").addEventListener("click",()=>{const n=document.querySelector('nav button[data-s="m"]');if(n)n.click();hnOpen(true);renderHints();setTimeout(()=>$("#mhn").scrollIntoView({behavior:"smooth",block:"start"}),60)});
+$("#mhn").addEventListener("click",()=>{if(!$("#lkh").hidden){hnZu();return}hnOpen(true);renderHints();hnForm(false);if(hnCan()&&!hnAktiv())hinwNeu()});
+$("#hngo").addEventListener("click",()=>{const n=document.querySelector('nav button[data-s="m"]');if(n)n.click();if($("#lkh").hidden)$("#mhn").click()});
 $("#lkh").addEventListener("change",(e)=>{if(e.target.id==="hnw")hnShow();if(e.target.id==="hnart")hnArtShow()});
 $("#lkh").addEventListener("toggle",(e)=>{if(e.target.matches&&e.target.matches("[data-hnst]")&&e.target.open)hnStatus()},true);
 $("#lkh").addEventListener("keydown",(e)=>{if(e.key==="Enter"&&(e.target.id==="hnlu"||e.target.id==="hnln")){e.preventDefault();hnLkInsert()}else if(e.key==="Escape"&&e.target.closest("#hnlf"))hnLkClose()});
 $("#lkh").addEventListener("click",(e)=>{
   const m=$("#hnm"),de=e.target.closest("[data-hne]"),dd=e.target.closest("[data-hnd]");
-  if(de){const n=hnList().find((x)=>x.id===de.dataset.hne);if(!n)return;hnEdit=n.id;$("#hnt").value=n.text;$("#hnf").value=n.farbe||"blau";$("#hnw").value=n.wo==="plan"?"plan":"alle";$("#hnr").value=n.fuer==="s"||n.fuer==="e"?n.fuer:"a";$("#hnart").value=n.art==="a"||n.art==="c"?n.art:"h";$("#hnrp").value=hnAntw(n)?n.rp:"";hnArtShow();hnAnSet(!Array.isArray(n.an),n.an);$("#hnv").value=n.von||"";$("#hnb").value=n.bis||"";hnMo=(n.pm||[]).slice();$("#hnkw").value=n.pw||"";$("#hna").innerHTML="<i class=sy data-sy=diskette></i> Änderung speichern";$("#hnc").hidden=false;hnShow();$("#hnt").scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(de){const n=hnList().find((x)=>x.id===de.dataset.hne);if(!n)return;hnEdit=n.id;$("#hnt").value=n.text;$("#hnf").value=n.farbe||"blau";$("#hnw").value=n.wo==="plan"?"plan":"alle";$("#hnr").value=n.fuer==="s"||n.fuer==="e"?n.fuer:"a";$("#hnart").value=n.art==="a"||n.art==="c"?n.art:"h";$("#hnrp").value=hnAntw(n)?n.rp:"";hnArtShow();hnAnSet(!Array.isArray(n.an),n.an);$("#hnv").value=n.von||"";$("#hnb").value=n.bis||"";hnMo=(n.pm||[]).slice();$("#hnkw").value=n.pw||"";hnShow();m.textContent="";hnForm(true);return}
   if(dd){const id=dd.dataset.hnd;if(hnArm===id){hnArm=null;const alt=hnList().find((x)=>x.id===id);cfgSave({hinweise:hnList().filter((x)=>x.id!==id)});hnPush(id,null);if(alt&&alt.rk)hnAntLoeschen(alt);m.innerHTML='Entfernt. Eltern sehen die Änderung bei der nächsten Aktualisierung (alle 6 Stunden). <button class="btn" data-lkgo="u" type="button">Jetzt Links aktualisieren</button>'}else{hnArm=id;renderHints()}return}
   const ha=e.target.closest("[data-hnan]");if(ha){hnAnSet(ha.dataset.hnan==="alle",[...document.querySelectorAll("#hnps input:checked")].map((i)=>i.value));return}
   const hm=e.target.closest("[data-hm]");if(hm){const v=hm.dataset.hm,i=hnMo.indexOf(v);i<0?hnMo.push(v):hnMo.splice(i,1);hm.classList.toggle("on");return}
-  if(e.target.id==="hnc"){hnReset();m.textContent="";return}
+  if(e.target.closest("[data-hnzu]")){hnZu();return}
+  if(e.target.id==="hnneu"){hinwNeu();return}
+  if(e.target.id==="hnmehr"){const b=$("#hnmb");b.hidden=!b.hidden;e.target.textContent=b.hidden?"Mehr Angaben ›":"Weniger Angaben ‹";return}
+  if(e.target.id==="hnc"){hnReset();m.textContent="";hnForm(false);return}
   if(e.target.closest("#hnlk")){if($("#hnlf").hidden)hnLkOpen();else hnLkClose();return}
   if(e.target.id==="hnq"){cfgSave({aufgQuote:e.target.checked});if(window.__lkPublish&&window.__ROLE==="voll")setTimeout(()=>window.__lkPublish(true),1500);return}
   if(e.target.id==="hnlc"){hnLkClose();m.textContent="";return}
@@ -2309,7 +2351,7 @@ $("#lkh").addEventListener("click",(e)=>{
     const id=hnEdit||"h"+Date.now().toString(36),o={id,text,farbe:$("#hnf").value,wo:$("#hnw").value,von:v||null,bis:b||null,pm:$("#hnw").value==="plan"?hnMo.slice():[],pw:$("#hnw").value==="plan"&&kw?kw:null,fuer:$("#hnart").value!=="h"||$("#hnr").value==="a"?null:$("#hnr").value,art:$("#hnart").value==="h"?null:$("#hnart").value,an:alle?null:sel},L=hnList(),alt=L.find((x)=>x.id===id)||{};
     /* Antworten: Schlüssel und gemeinsamer Pfad bleiben beim Bearbeiten erhalten, damit alte Antworten lesbar bleiben */
     o.rp=o.art&&$("#hnrp").value||null;o.rk=alt.rk||(o.rp?hnRnd64(16):null);o.rs=alt.rs||(o.rp==="a"?hnRnd(32):null);
-    cfgSave({hinweise:hnEdit?L.map((x)=>x.id===id?o:x):L.concat([o])});hnPush(id,hnEdit?false:o,o);hnReset();m.className="note";m.innerHTML='Gespeichert. Eltern sehen die Änderung bei der nächsten Aktualisierung (alle 6 Stunden). <button class="btn" data-lkgo="u" type="button">Jetzt Links aktualisieren</button>';return}
+    cfgSave({hinweise:hnEdit?L.map((x)=>x.id===id?o:x):L.concat([o])});hnPush(id,hnEdit?false:o,o);hnReset();hnForm(false);m.className="note";m.innerHTML='Gespeichert. Eltern sehen die Änderung bei der nächsten Aktualisierung (alle 6 Stunden). <button class="btn" data-lkgo="u" type="button">Jetzt Links aktualisieren</button>';return}
   if(hnArm){hnArm=null;renderHints()}
 });
 renderHints();
@@ -3017,7 +3059,7 @@ document.addEventListener("click",async(e)=>{
   if((b=q("[data-vt]"))){V.tab=b.dataset.vt;draw();return}
   if((b=q("[data-ft]"))){V.ftab=b.dataset.ft;V.fsel=null;V.fneu.clear();window.__hnWeg();V.armed=null;drawFb();return}
   if((b=q("[data-fsel]"))){V.fsel=b.dataset.fsel;window.__hnWeg();V.armed=null;drawFb();window.scrollTo(0,0);return}
-  if(q("#fbauf")){document.getElementById("hngo").click();const a=document.getElementById("hnart");a.value="a";a.dispatchEvent(new Event("change",{bubbles:true}));return}
+  if(q("#fbauf")){document.getElementById("hngo").click();{const f=document.getElementById("hnform");if(f&&f.hidden)document.getElementById("hnneu").click()}const a=document.getElementById("hnart");a.value="a";a.dispatchEvent(new Event("change",{bubbles:true}));return}
   if(q("#vdnew")){V.edit="neu";CVF.file=null;CVF.del=false;fenster(formHtml());return}
   if(q("#vdcancel")||q("[data-vdx]")){V.edit=null;CVF.file=null;CVF.del=false;fenster("");return}
   if((b=q("#vdmore"))){const m=$("#vdmehr");m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden));return}
@@ -4841,12 +4883,11 @@ const inMonth=(e,m)=>e.datum<=monthEnd(m)&&(e.bis||e.datum)>=m+"-01";
 const evTypRes=(v)=>{v=String(v||"").trim().toLowerCase();if(!v)return null;const T=evTypes(),ex=T.find((t)=>t.toLowerCase()===v);if(ex)return ex;let m=T.filter((t)=>t.toLowerCase().startsWith(v));if(m.length===1)return m[0];m=T.filter((t)=>t.toLowerCase().includes(v));return m.length===1?m[0]:null};
 document.addEventListener("focusin",(e)=>{if(e.target.id==="ed_typ"){e.target.dataset.prev=e.target.value;e.target.placeholder=e.target.value||"tippen oder wählen";e.target.value=""}});
 const evSnap=(el)=>{const r=evTypRes(el.value);el.value=r||el.dataset.prev||el.value};
-/* Termin-Fenster: seltene Felder hinter „Mehr Angaben“ (bei Spielen: Twin, Fahrzeit; sonst: Gegner, Heim/Auswärts, Treffen). Steht schon etwas drin, ist alles offen. */
-const medRare=()=>{const box=$("#med .med-box"),g=$("#med .grid");if(!box||!g||typeof mehrAng!=="function")return;const t=evTypRes($("#ed_typ").value)||$("#ed_typ").value,gm=isGameTyp(t);
-  const ids=["ed_bis","ed_zt","ed_el","ed_un","ed_ug"].concat(gm?["ed_fz","ed_tw","ed_tws"]:["ed_tr","ed_geg","ed_ha"]),el=(i)=>$("#"+i);
-  const voll=ids.some((i)=>{const x=el(i);if(!x)return false;if(i==="ed_el")return!x.checked;return x.type==="checkbox"?x.checked:!!x.value});
-  mehrAng(box,g,ids.map((i)=>{const x=el(i);return x&&x.closest("label")}),voll)};
-const edArt=()=>{medRare();const t=evTypRes($("#ed_typ").value)||$("#ed_typ").value,g=$("#ed_gm"),sw=$("#ed_spw");if(sw)sw.style.display=NFB.includes(t)?"none":"contents";if(!g)return;const gm=isGameTyp(t);g.hidden=!gm;if(!gm)return;const a=arten().find((x)=>x.name===t)||{};if($("#ed_fo")&&!$("#ed_fo").dataset.t)$("#ed_fo").value=a.form||"";if($("#ed_da")&&!$("#ed_da").dataset.t)$("#ed_da").value=a.dauer||""};
+/* Termin-Fenster: Wechselt die Art zwischen Spiel, Training und anderem, wird es mit den passenden Feldern neu gezeichnet (Eingaben bleiben) */
+const evKat=(t)=>isGameTyp(t)?"g":t==="Training"?"t":"x";
+const edArt=()=>{const el=$("#ed_typ"),w=$("#med");if(!el||w.hidden)return;const t=evTypRes(el.value)||el.value,g=$("#ed_gm"),v=(i)=>$("#"+i).value.trim();
+  if(evKat(t)!==w.dataset.kat){openEv(w.dataset.id||w.dataset.virt||"new",{typ:t,datum:v("ed_dat"),bis:v("ed_bis"),gegner:v("ed_geg"),ha:v("ed_ha"),titel:v("ed_tit"),treffen:v("ed_tr"),beginn:v("ed_be"),ende:v("ed_en"),zeit:v("ed_zt"),ort:v("ed_ort"),unsicher:$("#ed_un").checked,unsGrund:v("ed_ug"),eltern:$("#ed_el").checked});return}
+  if(!g)return;const gm=isGameTyp(t);g.hidden=!gm;if(!gm)return;const a=arten().find((x)=>x.name===t)||{};if($("#ed_fo")&&!$("#ed_fo").dataset.t)$("#ed_fo").value=a.form||"";if($("#ed_da")&&!$("#ed_da").dataset.t)$("#ed_da").value=a.dauer||""};
 document.addEventListener("change",(e)=>{if(e.target.id==="ed_typ"){evSnap(e.target);edArt()}if(e.target.id==="ed_fo"||e.target.id==="ed_da")e.target.dataset.t="1"});
 document.addEventListener("focusout",(e)=>{if(e.target.id==="ed_typ"){evSnap(e.target);edArt()}});
 document.addEventListener("keydown",(e)=>{if(e.target.id==="ed_typ"&&e.key==="Enter"){e.preventDefault();evSnap(e.target)}});
@@ -4984,7 +5025,7 @@ $("#n").addEventListener("click",(e)=>{const ed=e.target.closest("[data-tde]");i
 $("#n").addEventListener("change",(e)=>{const c=e.target.dataset&&e.target.dataset.td;if(c){const t=(D.todos||[]).find((x)=>x.id===c);if(t)tdSave(c,{...t,done:e.target.checked})}});
 $("#ntx").addEventListener("keydown",(e)=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("#nta").click()});
 const pnl=(k)=>{["med","mse","pn_d"].forEach((i)=>{if(i!==k)$("#"+i).hidden=true});if(k)$("#"+k).hidden=!$("#"+k).hidden};
-$("#mdn").onclick=()=>pnl("pn_d");
+$("#mdn").onclick=()=>{pnl("pn_d");dEdit=null;dSel=[];renderDienste();medShow("#pn_d")};
 $("#mnew").addEventListener("click",()=>{$("#pn_d").hidden=true});$("#mser").addEventListener("click",()=>{$("#pn_d").hidden=true});
 /* Wochenplan-Export: Kalenderwoche wählen statt Datum (diese, nächste, Liste, ◀︎ ▶︎) */
 function wkOpts(sel){const t=monday(today()),W=[];for(let i=-8;i<=52;i++)W.push(addD(t,7*i));if(!W.includes(sel))W.push(sel);W.sort();
@@ -4993,6 +5034,10 @@ function wkFill(id,w){const s=$(id);if(!s)return;w=monday(w||s.value||today());i
 [["#hmw","#hmwp","#hmwn"],["#mw","#mwp","#mwn"]].forEach(([id,p,n])=>{$(id).onchange=()=>wkFill(id);$(p).onclick=()=>wkFill(id,addD(monday($(id).value||today()),-7));$(n).onclick=()=>wkFill(id,addD(monday($(id).value||today()),7))});
 
 /* ---------- Termine ---------- */
+let mPast=false;
+function liste(all,row){const t=today(),alt=mMonth===t.slice(0,7)?all.filter((e)=>(e.bis||e.datum)<t):[],L=alt.length&&!mPast?all.filter((e)=>!alt.includes(e)):all;
+  return(alt.length?'<tr class="mzu"><td colspan="6">'+(mPast?"Vergangene ausblenden ▴":"Vergangene anzeigen ("+alt.length+") ▾")+"</td></tr>":"")+L.map(row).join("")}
+document.addEventListener("click",(e)=>{if(e.target.closest&&e.target.closest("#mt tr.mzu")){mPast=!mPast;renderTermine()}});
 function renderTermine(){
   wkFill("#mw");
   if(busy("#m"))return;
@@ -5001,9 +5046,9 @@ function renderTermine(){
   const all=evAllM().filter((e)=>inMonth(e,mMonth)),ids=(D.events||[]);
   $("#ml").innerHTML='<i>Eltern = erscheint im Elternexport</i><i>intern = nur in der Trainerfassung</i>';
   const aus=evAllM().filter((e)=>!e.kobs&&!inSaison(e.datum)&&!inSaison(e.bis));
-  $("#mt").innerHTML=(aus.length||all.length)?'<tr><th>Datum</th><th>Art</th><th>Gegner / Aktion</th><th>Treffen / Anstoß</th><th>Ort</th><th>Elternexport</th><th></th></tr>'+(()=>{const row=(e)=>{
-    const wk=[0,6].includes(wday(e.datum)),tx=isGameTyp(e.typ)?matchup(e):(e.titel||""),act=(e)=>e.kobs?'<button class="rm ic" data-kgo="1" title="In der Kaderplanung öffnen" aria-label="In der Kaderplanung öffnen">'+IC.go+'</button>':((e.virt?'<button class="rm ic" data-ee="'+e.id+'" title="Bearbeiten" aria-label="Bearbeiten">'+IC.ed+'</button>'+(e.trainId?'<button class="rm ic" data-vt="1" title="In Training öffnen" aria-label="In Training öffnen">'+IC.go+'</button>':'<button class="rm ic" data-vg="'+e.spielId+'" title="Im Bereich Spiele öffnen" aria-label="Im Bereich Spiele öffnen">'+IC.go+'</button>'):'<button class="rm ic" data-ee="'+e.id+'" title="Bearbeiten" aria-label="Bearbeiten">'+IC.ed+'</button>'+(e.linked?(e.spielId?'<button class="rm ic" data-vg="'+e.spielId+'" title="Im Bereich Spiele öffnen" aria-label="Im Bereich Spiele öffnen">'+IC.go+'</button>':'<button class="rm ic" data-vt="1" title="In Training öffnen" aria-label="In Training öffnen">'+IC.go+'</button>'):""))+'<button class="rm ic'+(mArm===e.id?" arm":"")+'" data-ed="'+e.id+'" title="Löschen" aria-label="Löschen">'+(mArm===e.id?(trAtt(e)?"Mit Anwesenheit löschen?":"Wirklich löschen?"):IC.del)+"</button>"),actions=(isGameTyp(e.typ)&&e.spielId&&!window.__RO?'<button class="rm ic" data-si="'+e.spielId+'" title="Spielinfo für WhatsApp" aria-label="Spielinfo für WhatsApp"><i class=sy data-sy=handy></i></button>':"")+(e.typ==="Training"?'<button class="rm ic" data-wa="'+e.datum+'" title="Bild für WhatsApp" aria-label="Bild für WhatsApp"><i class=sy data-sy=handy></i></button>':"")+act(e)+(e._m||[]).map(act).join("");
-    return'<tr'+(e.kobs?"":' data-eid="'+e.id+'"')+' class="'+(wk?"mwe":"")+'" style="'+(wk?"font-weight:600":"")+'"><td style="text-align:center">'+esc(WK[wday(e.datum)]+" "+ddm(e.datum))+(e.bis&&e.bis>e.datum?" – "+esc(ddm(e.bis)):"")+'</td><td style="text-align:center">'+esc(typL(e))+'</td><td style="text-align:center">'+esc(tx)+esc(haSfx(e))+unsH(e)+(e.schwerpunkt?' <span class="note">'+esc(e.schwerpunkt)+"</span>":"")+(e.detail&&e.typ!=="Ferien"?'<div class="note" style="font-weight:400">Detail: '+esc(e.detail)+"</div>":"")+(e.ctask&&e.typ!=="Ferien"?'<div class="note" style="font-weight:400;color:var(--ac)">Co-Trainer: '+esc(e.ctask)+"</div>":"")+(e.typ!=="Ferien"?dienstSub(e,e.datum).map((s)=>'<div class="note" style="font-weight:400">'+esc(s)+"</div>").join(""):"")+'</td><td style="text-align:center">'+esc(zeitG(e))+'</td><td style="text-align:center">'+esc(e.ort||"")+"</td><td>"+(e.virt?"Eltern":e.eltern===false?"intern":"Eltern")+"</td><td>"+actions+"</td></tr>"};return(aus.length?'<tr><td colspan="7" style="text-align:left;color:var(--o);font-weight:600"><i class=sy data-sy=warn></i> '+(aus.length===1?"Ein Termin liegt":aus.length+" Termine liegen")+" außerhalb der Saison. Bitte löschen oder das Datum ändern.</td></tr>"+aus.map(row).join("")+(all.length?'<tr class="msep"><td colspan="7" style="padding:0;height:0;border-top:3px solid var(--mu)"></td></tr>':""):"")+all.map(row).join("")})():'<tr><td class="empty" style="text-align:center">Keine Termine in '+mname(mMonth)+'. Oben „Termin“ oder „Serie“ wählen.</td></tr>';
+  $("#mt").innerHTML=(aus.length||all.length)?'<tr><th>Datum</th><th>Art</th><th>Gegner / Aktion</th><th>Treffen / Anstoß</th><th>Ort</th><th></th></tr>'+(()=>{const row=(e)=>{
+    const wk=[0,6].includes(wday(e.datum)),tx=isGameTyp(e.typ)?matchup(e):(e.titel||""),act=(e)=>e.kobs?'<button class="rm ic" data-kgo="1" title="In der Kaderplanung öffnen" aria-label="In der Kaderplanung öffnen">'+IC.go+'</button>':((e._z?'<button class="rm ic" data-ee="'+e.id+'" title="Bearbeiten" aria-label="Bearbeiten">'+IC.ed+'</button>':"")+'<button class="rm ic'+(mArm===e.id?" arm":"")+'" data-ed="'+e.id+'" title="Löschen" aria-label="Löschen">'+(mArm===e.id?(trAtt(e)?"Mit Anwesenheit löschen?":"Wirklich löschen?"):IC.del)+"</button>"),actions=(isGameTyp(e.typ)&&e.spielId&&!window.__RO?'<button class="rm ic" data-si="'+e.spielId+'" title="Spielinfo für WhatsApp" aria-label="Spielinfo für WhatsApp"><i class=sy data-sy=handy></i></button>':"")+(e.typ==="Training"?'<button class="rm ic" data-wa="'+e.datum+'" title="Bild für WhatsApp" aria-label="Bild für WhatsApp"><i class=sy data-sy=handy></i></button>':"")+((e._m||[]).length?[e].concat(e._m).map((x)=>act({...x,_z:1})).join(""):act(e));
+    return'<tr'+(e.kobs?"":' data-eid="'+e.id+'"')+' class="'+(wk?"mwe":"")+'" style="'+(wk?"font-weight:600":"")+'"><td style="text-align:center">'+esc(WK[wday(e.datum)]+" "+ddm(e.datum))+(e.bis&&e.bis>e.datum?" – "+esc(ddm(e.bis)):"")+'</td><td style="text-align:center">'+esc(typL(e))+'</td><td style="text-align:center">'+esc(tx)+esc(haSfx(e))+(!e.virt&&e.eltern===false?'<span class="mint">intern</span>':"")+unsH(e)+(e.schwerpunkt?' <span class="note">'+esc(e.schwerpunkt)+"</span>":"")+(e.detail&&e.typ!=="Ferien"?'<div class="note" style="font-weight:400">Detail: '+esc(e.detail)+"</div>":"")+(e.ctask&&e.typ!=="Ferien"?'<div class="note" style="font-weight:400;color:var(--ac)">Co-Trainer: '+esc(e.ctask)+"</div>":"")+(e.typ!=="Ferien"?dienstSub(e,e.datum,false,true).map((s)=>'<div class="note" style="font-weight:400">'+esc(s)+"</div>").join(""):"")+'</td><td style="text-align:center">'+esc(zeitG(e))+'</td><td style="text-align:center">'+esc(e.ort||"")+"</td><td>"+actions+"</td></tr>"};return(aus.length?'<tr><td colspan="6" style="text-align:left;color:var(--o);font-weight:600"><i class=sy data-sy=warn></i> '+(aus.length===1?"Ein Termin liegt":aus.length+" Termine liegen")+" außerhalb der Saison. Bitte löschen oder das Datum ändern.</td></tr>"+aus.map(row).join("")+(all.length?'<tr class="msep"><td colspan="6" style="padding:0;height:0;border-top:3px solid var(--mu)"></td></tr>':""):"")+liste(all,row)})():'<tr><td class="empty" style="text-align:center">Keine Termine in '+mname(mMonth)+'. Oben „Termin“ oder „Serie“ wählen.</td></tr>';
 }
 $("#mm").onchange=(e)=>{mMonth=e.target.value;mArm=null;renderTermine()};
 $("#mprev").onclick=()=>{const M=seasonMonths(),k=M.indexOf(mMonth);if(k>0){mMonth=M[k-1];renderTermine()}};
@@ -5019,23 +5064,30 @@ const delEvs=(L)=>{evPush(L);L.forEach((ev)=>{const fut=ev.datum>today();if(ev.t
 const serSel=(old)=>{const v=$("#ed_ser")?$("#ed_ser").value:"";return v==="alle"?serieMatches(old):v==="wd"?serieMatches(old,true):[]};
 /* Termin- und Serienformular öffnen als Fenster über der Seite */
 const medShow=(q)=>{const w=$(q);w.classList.add("qa");if(w.parentNode!==document.body)document.body.appendChild(w);w.hidden=false};
-function openEv(id){
-  const e=id&&id!=="new"?evAll().find((x)=>x.id===id):null,d=e||{datum:today().slice(0,7)===mMonth?today():mMonth+"-01",typ:"Training",eltern:true};
+function openEv(id,neu){
+  const e=id&&id!=="new"?evAll().find((x)=>x.id===id):null;let d=e||{datum:today().slice(0,7)===mMonth?today():mMonth+"-01",typ:"Training",eltern:true};if(neu)Object.assign(d=e?{...e}:d,neu);
   const gg=d.spielId?D.spiele.find((x)=>x.id===d.spielId):null,gf=gg?gg.form:(arten().find((a)=>a.name===d.typ)||{}).form||"",gd=gg?gg.dauer:(arten().find((a)=>a.name===d.typ)||{}).dauer||"";
-  $("#med").hidden=false;$("#med").dataset.id=e&&!e.virt?e.id:"";$("#med").dataset.virt=e&&e.virt?e.id:"";
+  $("#med").hidden=false;$("#med").dataset.id=e&&!e.virt?e.id:"";$("#med").dataset.virt=e&&e.virt?e.id:"";$("#med").dataset.kat=evKat(d.typ);
   const inp=(i,v,w,t)=>'<input id="'+i+'" '+(t?'type="'+t+'" ':"")+'value="'+esc(v||"")+'" style="width:'+w+'px" autocomplete="off">';
-  $("#med").innerHTML='<div class="qa-bg" data-medx></div><div class="qa-box med-box" role="dialog" aria-modal="true" aria-labelledby="medh"><h3 id="medh">'+(e?"Termin bearbeiten":"Neuer Termin")+(e&&(e.linked||e.virt)?' <span class="note">· verknüpft mit '+(isGameTyp(e.typ)?"Spiele":"Training")+" – Änderungen gelten dort ebenfalls</span>":"")+'</h3><div class="grid" style="display:flex;flex-wrap:wrap;gap:12px;margin:0">'
-   +fld("","Datum",inp("ed_dat",d.datum,150,"date").replace("<input ","<input"+saisonMM()+" "))+fld("","bis (optional)",inp("ed_bis",d.bis,150,"date").replace("<input ","<input"+saisonMM()+" "))
-   +fld("","Art",'<input id="ed_typ" list="ed_typl" value="'+esc(d.typ)+'" placeholder="tippen oder wählen" autocomplete="off" style="width:170px"><datalist id="ed_typl">'+evTypes().map((t)=>'<option value="'+esc(t)+'">').join("")+"</datalist>")
-   +'<span id="ed_gm"'+(isGameTyp(d.typ)?"":" hidden")+">"+fld("","Spielform",'<select id="ed_fo"><option value="">–</option>'+forms().map((f)=>'<option value="'+esc(f.kuerzel)+'"'+(f.kuerzel===gf?" selected":"")+">"+esc(f.kuerzel)+"</option>").join("")+"</select>")+fld("","Spielzeit (Min.)",'<input id="ed_da" type="number" min="1" step="1" value="'+esc(gd||"")+'" style="width:90px" placeholder="–">')+fld("","Twin Games davor (Min.)",'<input id="ed_tw" type="number" min="0" step="1" value="'+esc(gg&&gg.tw?gg.tw.d:"")+'" style="width:90px" placeholder="keine">')+fld("","Spieler auf dem Platz (Twin)",'<input id="ed_tws" type="number" min="2" max="30" step="1" value="'+esc(gg&&gg.tw?gg.tw.sz:"")+'" style="width:90px" placeholder="12">')+fld("","Fahrzeit (Min., leer = automatisch)",'<input id="ed_fz" type="number" min="1" step="1" value="'+esc(d.fzm||"")+'" style="width:90px" placeholder="auto">'+((typeof gcOrt==="function"&&!gcOrt(d)&&d.ha==="A")?'<br><span style="color:var(--o)">Adresse fehlt – Fahrzeit geschätzt (20 Min.)</span>':""))+"</span>"
-   +fld("","Gegner",inp("ed_geg",d.gegner,170))+fld("","Heim/Auswärts",'<select id="ed_ha"><option value="">–</option><option value="H"'+(d.ha==="H"?" selected":"")+'>Heim</option><option value="A"'+(d.ha==="A"?" selected":"")+'>Auswärts</option><option value="N"'+(d.ha==="N"?" selected":"")+">Neutral</option></select>")
-   +fld("","Titel / Aktion",inp("ed_tit",d.titel,220))+fld("","Treffen",inp("ed_tr",d.treffen,100,"time"))+fld("","Beginn / Anstoß",inp("ed_be",d.beginn,100,"time"))+fld("","Ende",inp("ed_en",d.ende,100,"time"))
-   +fld("","Zeit als Text (überschreibt, z. B. „Offen“)",inp("ed_zt",d.zeit,190))+fld("","Ort",inp("ed_ort",d.ort,190))
-   +'<span id="ed_spw" style="display:'+(NFB.includes(d.typ)?"none":"contents")+'">'+fld("","Schwerpunkt (nur Trainer)",inp("ed_sp",d.schwerpunkt,240))+fld("","Detail zum Schwerpunkt",inp("ed_de",d.detail,240))+"</span>"
-   +'<label class="note" style="display:flex;gap:8px;align-items:flex-end;padding-bottom:6px"><input type="checkbox" id="ed_el"'+(d.eltern===false?"":" checked")+"> im Elternexport zeigen</label>"+'<label class="note" style="display:flex;gap:8px;align-items:flex-end;padding-bottom:6px"><input type="checkbox" id="ed_un"'+(d.unsicher?" checked":"")+"> Verlegung wahrscheinlich (Tag oder Zeit)</label>"+fld("","Hinweis dazu (optional)",inp("ed_ug",d.unsGrund,230))+"</div>"
-   +(()=>{const ev0=e&&!e.virt?(D.events||[]).find((x)=>x.id===e.id):null,sm=ev0?serieMatches(ev0):[],sw=ev0?serieMatches(ev0,true):[];return(sm.length?'<label class="note" style="display:block;margin:0 0 10px">Wofür soll das gelten?<br><select id="ed_ser"><option value="">Nur dieser Termin</option><option value="alle">Dieser und alle '+sm.length+" späteren "+(ev0.serie?"der Serie":"mit der bisherigen Uhrzeit")+"</option>"+(sw.length&&sw.length<sm.length?'<option value="wd">Dieser und nur die '+sw.length+" späteren "+WKP[wday(ev0.datum)]+"</option>":"")+'</select><br><span class="note">Gilt fürs Speichern (Treffen, Beginn, Ende, Ort, Titel) und fürs Löschen. Einzeln angepasste Termine bleiben beim Ändern unverändert.</span></label>':"")+(e?'<div class="bar" style="margin:0 0 10px"><button class="btn" id="edx" style="color:var(--r)">Löschen</button></div>':"")})()
-   +'<div class="bar" style="margin:0"><span class="note" id="edm"></span><span style="flex:1"></span><button class="btn" id="edc">Abbrechen</button><button class="btn" id="eds" style="background:var(--ac);color:#fff;border-color:var(--ac)">Speichern</button></div></div>';
-  medShow("#med");medRare();
+  const G=isGameTyp(d.typ),TR=d.typ==="Training",g1=(h)=>h.replace('<label class="note"','<label class="note gr1"'),sec=(t,c)=>'<div class="edsec'+(c?" "+c:"")+'">'+t+"</div>";
+  const art=fld("","Art",'<input id="ed_typ" list="ed_typl" value="'+esc(d.typ)+'" placeholder="tippen oder wählen" autocomplete="off" style="width:170px"><datalist id="ed_typl">'+evTypes().map((t)=>'<option value="'+esc(t)+'">').join("")+"</datalist>");
+  const cb=(i,on,t)=>'<label class="note edcb"><input type="checkbox" id="'+i+'"'+(on?" checked":"")+"> "+t+"</label>";
+  const ev0=e&&!e.virt?(D.events||[]).find((x)=>x.id===e.id):null,sm=ev0?serieMatches(ev0):[],sw=ev0?serieMatches(ev0,true):[];
+  const n=[d.bis,d.zeit,d.unsicher,d.eltern===false,G&&d.fzm,G&&gg&&gg.tw,G&&d.ende,G&&d.titel,!G&&d.treffen].filter(Boolean).length;
+  const fTit=g1(fld("","Titel",inp("ed_tit",d.titel,220))),fTr=fld("","Treffen",inp("ed_tr",d.treffen,110,"time")),fEn=fld("","Ende",inp("ed_en",d.ende,110,"time"));
+  const fGeg='<div class="edr">'+g1(fld("","Gegner",inp("ed_geg",d.gegner,170)))+'<select id="ed_ha" hidden><option value="">–</option>'+[["H","Heim"],["A","Auswärts"],["N","Neutral"]].map((x)=>'<option value="'+x[0]+'"'+(d.ha===x[0]?" selected":"")+">"+x[1]+"</option>").join("")+'</select><div class="seg" id="ed_has">'+[["H","Heim"],["A","Auswärts"],["N","Neutral"]].map((x)=>'<button type="button" data-ha="'+x[0]+'"'+(d.ha===x[0]?' class="on"':"")+">"+x[1]+"</button>").join("")+"</div></div>";
+  $("#med").innerHTML='<div class="qa-bg" data-medx></div><div class="qa-box med-box" role="dialog" aria-modal="true" aria-labelledby="medh"><h3 id="medh" style="margin-bottom:12px">'+(e?(G?"Spiel":TR?"Training":"Termin")+" bearbeiten":"Neuer Termin")+"</h3>"
+   +(G?fGeg+'<div class="edr" style="margin-top:12px">'+art+"</div>":TR?"":'<div class="edr">'+fTit+art+"</div>")
+   +sec("Wann &amp; Wo")+'<div class="edr">'+fld("","Datum",inp("ed_dat",d.datum,150,"date").replace("<input ","<input"+saisonMM()+" "))+(G?fTr:"")+fld("",G?"Anstoß":"Beginn",inp("ed_be",d.beginn,110,"time"))+(G?"":fEn)+g1(fld("","Ort / Adresse",inp("ed_ort",d.ort,190)))
+   +"</div>"
+   +'<div style="margin-top:14px"><button type="button" class="btn" id="ed_mehr">Mehr Angaben'+(n?" ("+n+" ausgefüllt)":"")+' ›</button></div><div id="ed_mb" hidden><div class="edr" style="margin-top:12px">'
+   +(TR?art+fTit:"")+fld("","bis (optional)",inp("ed_bis",d.bis,150,"date").replace("<input ","<input"+saisonMM()+" "))+(G?fEn:fTr)
+   +'<span id="ed_gm"'+(G?"":" hidden")+">"+fld("","Spielform",'<select id="ed_fo"><option value="">–</option>'+forms().map((f)=>'<option value="'+esc(f.kuerzel)+'"'+(f.kuerzel===gf?" selected":"")+">"+esc(f.kuerzel)+"</option>").join("")+"</select>")+fld("","Spielzeit (Min.)",'<input id="ed_da" type="number" min="1" step="1" value="'+esc(gd||"")+'" style="width:90px" placeholder="–">')+fld("","Twin Games davor (Min.)",'<input id="ed_tw" type="number" min="0" step="1" value="'+esc(gg&&gg.tw?gg.tw.d:"")+'" style="width:90px" placeholder="keine">')+fld("","Spieler auf dem Platz (Twin)",'<input id="ed_tws" type="number" min="2" max="30" step="1" value="'+esc(gg&&gg.tw?gg.tw.sz:"")+'" style="width:90px" placeholder="12">')+fld("","Fahrzeit (Min.)",'<input id="ed_fz" type="number" min="1" step="1" value="'+esc(d.fzm||"")+'" style="width:90px" placeholder="auto">'+((typeof gcOrt==="function"&&!gcOrt(d)&&d.ha==="A")?'<br><span style="color:var(--o)">Adresse fehlt – Fahrzeit geschätzt (20 Min.)</span>':""))+"</span>"
+   +fld("","Zeit als Text",inp("ed_zt",d.zeit,150).replace("<input ",'<input placeholder="z. B. Offen" '))+(G?g1(fld("","Titel",inp("ed_tit",d.titel,220))):"")+cb("ed_el",d.eltern!==false,"Eltern sehen den Termin")+cb("ed_un",d.unsicher,"Verlegung wahrscheinlich")+g1(fld("","Grund",inp("ed_ug",d.unsGrund,230)))+(G?"":"<div hidden>"+fGeg+"</div>")+"</div>"
+   +(sm.length?'<div class="edsec">Gilt für</div><select id="ed_ser" style="width:100%"><option value="">Nur diesen Termin</option><option value="alle">Diesen und alle '+sm.length+" späteren</option>"+(sw.length&&sw.length<sm.length?'<option value="wd">Diesen und die '+sw.length+" späteren "+WKP[wday(ev0.datum)]+"</option>":"")+"</select>":"")+"</div>"
+   +'<div class="edft">'+(e?'<button class="btn" id="edx" style="color:var(--r)">Löschen</button>':"")+'<span class="note" id="edm" style="flex:1"></span><button class="btn" id="edc">Abbrechen</button><button class="btn" id="eds" style="background:var(--ac);color:#fff;border-color:var(--ac)">Speichern</button></div></div>';
+  medShow("#med");if(neu)$("#ed_has").dataset.neu="1";$("#ed_mehr").onclick=(x)=>{const m=$("#ed_mb");m.hidden=!m.hidden;x.target.textContent=m.hidden?"Mehr Angaben ›":"Weniger Angaben ‹"};
+  $("#ed_has").onclick=(x)=>{const b=x.target.closest("[data-ha]");if(!b)return;$("#ed_ha").value=b.dataset.ha;$("#ed_has").dataset.neu="1";document.querySelectorAll("#ed_has button").forEach((y)=>y.classList.toggle("on",y===b))};
 }
 function mkGame(o,art){const a=arten().find((x)=>x.name===o.typ)||{},f=forms().find((x)=>x.kuerzel===(o.form||a.form||"9gg9"))||{},nr=Math.max(0,...D.spiele.map((g)=>g.nr))+1;
   const g={id:gNewId(),nr,datum:o.datum,gegner:o.gegner||"",art:o.typ,ha:o.ha||"",wertung:a.gewertet!==false,tore:null,gt:null,form:o.form||a.form||"9gg9",dauer:o.dauer||a.dauer||60,gewichtet:f.gewichtet!==false,spielerzahl:a.spielerzahl||null,spieler:{},...(o.twd>0?{tw:{d:o.twd,sz:o.tws>=2?o.tws:12}}:{})};save("games",g.id,g);D.spiele.push(g);return g}
@@ -5068,7 +5120,7 @@ $("#med").addEventListener("click",(e)=>{
   if(!inSaison(dat)||(g("ed_bis")>dat&&!inSaison(g("ed_bis")))){$("#edm").textContent=saisonMsg();return}
   const vv=$("#med").dataset.virt?evAll().find((x)=>x.id===$("#med").dataset.virt):null;
   const id=$("#med").dataset.id||"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),old=(D.events||[]).find((x)=>x.id===id)||(vv?{spielId:vv.spielId,trainId:vv.trainId}:{});
-  const o={...old,id,datum:dat,bis:g("ed_bis")&&g("ed_bis")>dat?g("ed_bis"):null,typ:evTypRes($("#ed_typ").value)||(old&&old.typ)||evTypes()[0],gegner:g("ed_geg"),ha:$("#ed_ha").value,titel:g("ed_tit"),treffen:g("ed_tr"),beginn:g("ed_be"),ende:g("ed_en"),zeit:g("ed_zt"),ort:g("ed_ort"),schwerpunkt:g("ed_sp"),detail:g("ed_de"),unsicher:$("#ed_un").checked||undefined,unsGrund:$("#ed_un").checked?g("ed_ug"):undefined,eltern:$("#ed_el").checked};
+  const o={...old,id,datum:dat,bis:g("ed_bis")&&g("ed_bis")>dat?g("ed_bis"):null,typ:evTypRes($("#ed_typ").value)||(old&&old.typ)||evTypes()[0],gegner:g("ed_geg"),ha:$("#ed_ha").value,titel:g("ed_tit"),treffen:g("ed_tr"),beginn:g("ed_be"),ende:g("ed_en"),zeit:g("ed_zt"),ort:g("ed_ort"),schwerpunkt:old.schwerpunkt||"",detail:old.detail||"",unsicher:$("#ed_un").checked||undefined,unsGrund:$("#ed_un").checked?g("ed_ug"):undefined,eltern:$("#ed_el").checked};
   if($("#ed_fo")){o.form=$("#ed_fo").value;o.dauer=Math.round(+$("#ed_da").value)||0}if($("#ed_tw")&&!$("#ed_tw").closest("#ed_gm").hidden)o.twd=Math.max(0,Math.round(+$("#ed_tw").value)||0);if($("#ed_tws"))o.tws=Math.round(+$("#ed_tws").value)||0;if($("#ed_fz")){const fzv=Math.round(+$("#ed_fz").value);if(fzv>0)o.fzm=fzv;else delete o.fzm}
   let serN=0;if($("#ed_ser")&&$("#ed_ser").value&&old&&old.id){const F=["treffen","beginn","ende","ort","titel"];serSel(old).forEach((x)=>{const y={...x};let ch=false;F.forEach((f)=>{if((o[f]||"")!==(old[f]||"")&&(x[f]||"")===(old[f]||"")){y[f]=o[f];ch=true}});if(ch){syncEv(y,x);delete y.form;delete y.dauer;delete y.twd;delete y.tws;save("events",x.id,y);serN++}})}
   {const ov=old&&old.datum?old:vv;if(ov&&(ov.datum!==o.datum||(ov.beginn&&ov.beginn!==o.beginn)||(ov.treffen&&ov.treffen!==o.treffen)))evPush([ov])}   /* erstmals eine Uhrzeit eintragen ist kein Verlegen */
@@ -5116,11 +5168,13 @@ $("#mt").addEventListener("click",(e)=>{
 /* ---------- Dienste ---------- */
 function dPlayers(d){return(d.spieler||[]).map((id)=>D.spieler.find((p)=>p.id===id)).filter(Boolean)}
 function dienstText(d){if(d._x!=null)return d._x;if(d.art==="Trikots")return d.label||"";const P=dPlayers(d);return P.map((p)=>p.vorname+" "+p.name+(p.nr&&d.art!=="Materialdienst"?" (#"+p.nr+")":"")).join(", ")}
+/* In den Trainer-Listen beim Materialdienst (viele Namen) nur „Max M.“ */
+const dienstKurz=(d)=>d.art==="Materialdienst"&&d._x==null?dPlayers(d).map((x)=>x.vorname+(x.name?" "+x.name[0]+".":"")).join(", "):dienstText(d);
 const DTYP={"Materialdienst":{m:"gruppe",t:"Gruppendienst: mehrere Spieler, Zeitraum von – bis (z. B. Gruppe 1)"},"Leibchen":{m:"einzel",t:"Einzeldienst: ein Spieler an einem Tag"},"Obst & Gemüse":{m:"spiel",t:"Einzeldienst begleitend zu einem Spiel: ein Spieler, das Spiel wird ausgewählt"},"Trikots":{m:"spiel",t:"Trikots zu einem Spiel (Freitext, z. B. Heimtrikots blau): wird nur im Wochenplan der Spielerlinks angezeigt, nicht in den A4-Exporten"},"Sonstiger Dienst":{m:"gruppe",t:"Freier Dienst: Bezeichnung selbst festlegen, ein oder mehrere Spieler"}};
 /* Zusatzzeile bei Spielen mit Twin-Games-Phase davor */
 const twinLine=(e)=>{const g=e&&e.spielId?D.spiele.find((x)=>x.id===e.spielId):null;if(!g||!g.tw||!(g.tw.d>0))return"";const f=forms().find((x)=>x.kuerzel===g.form);return"Ablauf: Twin Games ("+g.tw.d+" Min.), dann "+((f&&f.name)||String(g.form||"").replace(/^(\d+)gg(\d+)$/,"$1 gegen $2")||"Spiel")+(g.dauer?" ("+g.dauer+" Min.)":"")};
-const dienstSub=(e,d,noMat)=>{if(e._dn)return e._dn.filter((s)=>!noMat||!/^Material:/.test(s));const L=D.dienste||[],R=[];
-  if(e.typ==="Training"){if(!noMat)L.filter((x)=>x.art==="Materialdienst"&&x.datum<=d&&(x.bis||x.datum)>=d).forEach((x)=>R.push("Material: "+(x.label||dienstText(x))))}
+const dienstSub=(e,d,noMat,kurz)=>{if(e._dn)return e._dn.filter((s)=>!noMat||!/^Material:/.test(s));const L=D.dienste||[],R=[];
+  if(e.typ==="Training"){if(!noMat)L.filter((x)=>x.art==="Materialdienst"&&x.datum<=d&&(x.bis||x.datum)>=d).forEach((x)=>R.push("Material: "+(x.label||(kurz?dienstKurz(x):dienstText(x)))))}
   else if(isGameTyp(e.typ)||e.typ==="Turnier"){const tl=twinLine(e);if(tl)R.push(tl);L.filter((x)=>x.art==="Obst & Gemüse"&&((x.ref&&x.ref===e.id)||(!x.ref&&x.datum===d)||(e._m||[]).some((m)=>m.id===x.ref))).forEach((x)=>R.push("Obst & Gemüse: "+dienstText(x)))}
   return R};
 const trikotsOf=(e,d)=>(D.dienste||[]).filter((x)=>x.art==="Trikots"&&((x.ref&&x.ref===e.id)||(!x.ref&&x.datum===d)||(e._m||[]).some((m)=>m.id===x.ref))).map((x)=>x.label).filter(Boolean).join(", ");
@@ -5129,14 +5183,14 @@ const dGames=()=>evAll().filter((e)=>isGameTyp(e.typ)||e.typ==="Turnier").sort((
 function renderDienste(){
   if(busy("#df"))return;
   const L=(D.dienste||[]).filter((d)=>dPast||(d.bis||d.datum||"9")>=today()).sort((a,b)=>(a.datum||"").localeCompare(b.datum||""));
-  $("#dl").innerHTML='<label class="note" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="dpast"'+(dPast?" checked":"")+'> Vergangene Dienste anzeigen</label>'+(L.length?'<table><tr><th style="text-align:left">Dienst</th><th style="text-align:left">Zeitraum</th><th style="text-align:left">Bezeichnung / Spiel</th><th style="text-align:left">Spieler</th><th></th></tr>'+L.map((d)=>'<tr><td style="text-align:left">'+esc(d.art)+'</td><td style="text-align:left">'+esc(d.datum?ddm(d.datum)+(d.bis&&d.bis>d.datum?" – "+ddm(d.bis):""):"–")+'</td><td style="text-align:left">'+esc(d.spielText||d.label||"")+'</td><td style="text-align:left">'+esc(dienstText(d))+'</td><td style="white-space:nowrap"><button class="rm" data-dde="'+d.id+'" title="Bearbeiten">✎</button><button class="rm'+(dArm===d.id?" arm":"")+'" data-dd="'+d.id+'">'+(dArm===d.id?"Wirklich löschen?":"✕")+"</button></td></tr>").join("")+"</table>":'<p class="note">'+(dPast?"Keine Dienste eingetragen.":"Keine anstehenden Dienste.")+"</p>");
+  $("#dl").innerHTML='<label class="note" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="dpast"'+(dPast?" checked":"")+'> Vergangene Dienste anzeigen</label>'+(L.length?'<table><tr><th style="text-align:left">Dienst</th><th style="text-align:left">Zeitraum</th><th style="text-align:left">Bezeichnung / Spiel</th><th style="text-align:left">Spieler</th></tr>'+L.map((d)=>'<tr data-dde="'+d.id+'"><td style="text-align:left">'+esc(d.art)+'</td><td style="text-align:left">'+esc(d.datum?ddm(d.datum)+(d.bis&&d.bis>d.datum?" – "+ddm(d.bis):""):"–")+'</td><td style="text-align:left">'+esc(d.spielText||d.label||"")+'</td><td style="text-align:left">'+esc(dienstKurz(d))+"</td></tr>").join("")+"</table>":'<p class="note">'+(dPast?"Keine Dienste eingetragen.":"Keine anstehenden Dienste.")+"</p>");
   const P=active(),G=dGames(),cur=$("#dn_art")?$("#dn_art").value:"Materialdienst";
-  $("#df").innerHTML='<div class="bar" style="margin:12px 0 6px">'+fld("","Dienst",'<select id="dn_art">'+Object.keys(DTYP).map((k)=>"<option"+(k===cur?" selected":"")+">"+esc(k)+"</option>").join("")+"</select>")
+  $("#dnh").textContent=dEdit?"Dienst bearbeiten":"Neuer Dienst";$("#df").innerHTML='<div class="bar edr" style="margin:14px 0 6px;align-items:flex-end">'+fld("","Dienst",'<select id="dn_art">'+Object.keys(DTYP).map((k)=>"<option"+(k===cur?" selected":"")+">"+esc(k)+"</option>").join("")+"</select>")
    +'<span id="dn_w1">'+fld("","Bezeichnung",'<input id="dn_txt" style="width:150px" placeholder="z. B. Bälle">')+"</span>"
    +'<span id="dn_w2">'+fld("","<span id=\'dn_vl\'>von</span>",'<input type="date" id="dn_von">')+"</span><span id=\'dn_w3\'>"+fld("","bis (optional)",'<input type="date" id="dn_bis">')+"</span>"
    +'<span id="dn_w4">'+fld("","Spiel",'<select id="dn_spiel">'+(G.length?(()=>{const o=(e)=>'<option value="'+esc(e.id)+'">'+esc(WK[wday(e.datum)]+" "+ddm(e.datum)+" · "+matchup(e)+(e.ha?" ("+e.ha+")":""))+"</option>",t0=today(),up=G.filter((e)=>e.datum>=t0),pa=G.filter((e)=>e.datum<t0).reverse();return(up.length?'<optgroup label="Anstehende Spiele">'+up.map(o).join("")+"</optgroup>":"")+(pa.length?'<optgroup label="Vergangene Spiele">'+pa.map(o).join("")+"</optgroup>":"")})():'<option value="">Kein Spiel – erst unter „Termine“ anlegen</option>')+"</select>")+"</span>"
    +'<span id="dn_w5">'+fld("","Gruppe (z. B. Gruppe 1)",'<input id="dn_lab" style="width:150px">')+"</span></div>"
-   +'<p class="note" id="dn_hint" style="margin:0 0 8px"></p><div class="chips" id="dn_pick" style="flex-wrap:wrap;margin-bottom:8px">'+P.map((p)=>'<button type="button" data-dp="'+p.id+'" class="'+(dSel.includes(p.id)?"on":"")+'">'+esc(p.vorname+" "+(p.name||"")[0]+".")+(p.nr?" #"+esc(p.nr):"")+"</button>").join("")+'</div><div class="bar" style="margin:0">'+(dEdit?'<button class="btn" id="dn_cancel">Abbrechen</button>':"")+'<button class="btn" id="dn_add">'+(dEdit?"<i class=sy data-sy=diskette></i> Änderung speichern":"＋ Dienst hinzufügen")+'</button><span class="note" id="dn_m"></span></div>';
+   +'<p id="dn_hint" hidden></p><div class="edsec" id="dn_wer">Wer</div><div class="chips" id="dn_pick" style="flex-wrap:wrap;margin-bottom:8px">'+P.map((p)=>'<button type="button" data-dp="'+p.id+'" class="'+(dSel.includes(p.id)?"on":"")+'">'+esc(p.vorname+" "+(p.name||"")[0]+".")+(p.nr?" #"+esc(p.nr):"")+"</button>").join("")+'</div><div class="edft">'+(dEdit?'<button class="btn" id="dn_del" style="color:var(--r)">Löschen</button>':"")+'<span class="note" id="dn_m" style="flex:1"></span><button class="btn" id="dn_cancel">Abbrechen</button><button class="btn" id="dn_add" style="background:var(--ac);color:#fff;border-color:var(--ac)">'+(dEdit?"Speichern":"Dienst anlegen")+"</button></div>";
   dnShow();
 }
 function dnShow(){
@@ -5145,16 +5199,18 @@ function dnShow(){
   $("#dn_vl").textContent=m==="gruppe"?"von":"Datum";$("#dn_hint").textContent=DTYP[a].t;
   if(dSingle(a)&&dSel.length>1){dSel=dSel.slice(0,1);document.querySelectorAll("#dn_pick button").forEach((b)=>b.classList.toggle("on",dSel.includes(b.dataset.dp)))}
 }
-$("#m").addEventListener("change",(e)=>{if(e.target.id==="dn_art")dnShow()});
-$("#m").addEventListener("click",(e)=>{
-  const p=e.target.closest("#dn_pick button");if(p){const a=$("#dn_art").value,i=dSel.indexOf(p.dataset.dp);if(dSingle(a)){dSel=i<0?[p.dataset.dp]:[];document.querySelectorAll("#dn_pick button").forEach((b)=>b.classList.toggle("on",dSel.includes(b.dataset.dp)))}else{i<0?dSel.push(p.dataset.dp):dSel.splice(i,1);p.classList.toggle("on")}return}
+$("#pn_d").addEventListener("change",(e)=>{if(e.target.id==="dn_art")dnShow()});
+const dnZu=()=>{dEdit=null;dSel=[];$("#pn_d").hidden=true;renderDienste()};
+const dKlick=(e)=>{if(e.target.closest("[data-dnx]")){dnZu();return}
+  if(e.target.id==="dn_del"){const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Wirklich löschen?";return}save("dienste",dEdit,null);window.__dsSync&&window.__dsSync();dnZu();return}
+  const p=e.target.closest("#dn_pick button");if(p){const a=$("#dn_art").value,i=dSel.indexOf(p.dataset.dp);if(dSingle(a)){dSel=i<0?[p.dataset.dp]:[];document.querySelectorAll("#dn_pick button").forEach((b)=>b.classList.toggle("on",dSel.includes(b.dataset.dp)))}else{i<0?dSel.push(p.dataset.dp):dSel.splice(i,1);p.classList.toggle("on")}$("#dn_pick").dataset.neu="1";return}
   if(e.target.id==="dpast"){dPast=e.target.checked;renderDienste();return}
-  if(e.target.id==="dn_cancel"){dEdit=null;dSel=[];renderDienste();return}
+  if(e.target.id==="dn_cancel"){dnZu();return}
   const de=e.target.closest("[data-dde]");if(de){const d=(D.dienste||[]).find((x)=>x.id===de.dataset.dde);if(!d)return;
     dEdit=d.id;dSel=(d.spieler||[]).slice();$("#pn_d").hidden=false;["med","mse"].forEach((i)=>$("#"+i).hidden=true);renderDienste();
     const known=!!DTYP[d.art];$("#dn_art").value=known?d.art:"Sonstiger Dienst";dnShow();if(!known)$("#dn_txt").value=d.art;
     if(d.datum)$("#dn_von").value=d.datum;if(d.bis)$("#dn_bis").value=d.bis;if(d.label){$("#dn_lab").value=d.label;if(d.art==="Trikots")$("#dn_txt").value=d.label}if(d.ref&&[...$("#dn_spiel").options].some((o)=>o.value===d.ref))$("#dn_spiel").value=d.ref;
-    $("#pn_d").scrollIntoView({behavior:"smooth",block:"center"});return}
+    medShow("#pn_d");return}
   const dd=e.target.closest("[data-dd]");if(dd){if(dArm===dd.dataset.dd){save("dienste",dArm,null);dArm=null;window.__dsSync&&window.__dsSync()}else dArm=dd.dataset.dd;renderDienste();return}
   if(e.target.id==="dn_add"){
     const a=$("#dn_art").value,m=DTYP[a].m,msg=$("#dn_m"),id=dEdit||"d"+Date.now().toString(36);let art=a,von=$("#dn_von").value,bis=$("#dn_bis").value,label=$("#dn_lab").value.trim(),spielText="",ref=null;
@@ -5162,9 +5218,9 @@ $("#m").addEventListener("click",(e)=>{
     if(m==="spiel"){const ev=dGames().find((x)=>x.id===$("#dn_spiel").value);if(!ev){msg.textContent="Bitte ein Spiel auswählen (Spiele unter „Termine“ oder „Spiele“ anlegen).";return}von=ev.datum;bis="";ref=ev.id;spielText="Spiel: "+matchup(ev)+(ev.ha?" ("+ev.ha+")":"")}
     if(!von){msg.textContent="Bitte ein Datum angeben.";return}
     if(a==="Trikots"){label=$("#dn_txt").value.trim();if(!label){msg.textContent="Bitte eintragen, welche Trikots getragen werden.";return}}else if(!dSel.length){msg.textContent=dSingle(a)?"Bitte einen Spieler auswählen.":"Bitte mindestens einen Spieler auswählen.";return}
-    save("dienste",id,{id,art,datum:von,bis:m==="gruppe"&&bis&&bis>von?bis:null,label:a==="Materialdienst"||a==="Trikots"?label:"",spielText,ref,spieler:a==="Trikots"?[]:dSel.slice()});window.__dsSync&&window.__dsSync();dSel=[];const was=dEdit;dEdit=null;renderDienste();$("#dn_m").textContent=was?"Änderung gespeichert.":"Gespeichert.";
+    save("dienste",id,{id,art,datum:von,bis:m==="gruppe"&&bis&&bis>von?bis:null,label:a==="Materialdienst"||a==="Trikots"?label:"",spielText,ref,spieler:a==="Trikots"?[]:dSel.slice()});window.__dsSync&&window.__dsSync();dSel=[];const was=dEdit;dEdit=null;$("#pn_d").hidden=true;renderDienste();setSt(was?"Dienst geändert":"Dienst angelegt","ok");
   }
-});
+};$("#m").addEventListener("click",dKlick);$("#pn_d").addEventListener("click",dKlick);
 
 /* ---------- Trainingsschwerpunkte ---------- */
 function realEv(id){const all=evAll(),e=all.find((x)=>x.id===id);if(!e)return null;if(!e.virt)return e;
@@ -5442,6 +5498,7 @@ const ICO={spiel:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8
   training:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
   event:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 8 0"/>',
   sonst:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  hinw:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   dienst:'<path d="M9 4h6v3H9zM7 5.5H5v15h14v-15h-2"/><path d="M9 12l2 2 4-4M9 17h6"/>'};
 const svg=(k)=>'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k]+"</svg>";
 const CSS='#anlw .nan-box{gap:0}#anlw .nanh{display:flex;align-items:center;gap:10px;margin-bottom:14px}#anlw .nanh h3{flex:1;min-width:0}'
@@ -5493,7 +5550,7 @@ const box=()=>{let w=$q("#anlw");if(!w){w=document.createElement("div");w.id="an
 function zu(){const w=$q("#anlw");if(w){w.hidden=true;w.innerHTML=""}K=null}
 function head(t){return'<div class="nanh"><h3 id="nanh">'+t+'</h3><button type="button" class="btn" data-nank="">‹ Art ändern</button></div>'}
 function foot(t){return'<div class="nanft"><span class="note" id="na_m"></span><button type="button" class="btn" id="na_c">Abbrechen</button><button type="button" class="btn" id="na_ok"'+pri+">"+esc(t)+"</button></div>"}
-function kacheln(){const T=[["spiel","Spiel",spielArten().length],["turnier","Turnier",turArt(false)||turArt(true)],["lv","Leistungs\u00advergleich",lvArt()],["training","Training",1],["event","Teamevent",1],["sonst","Sonstiges",1],["dienst","Dienst",!!$q("#pn_d")]].filter((x)=>x[2]);
+function kacheln(){const T=[["spiel","Spiel",spielArten().length],["turnier","Turnier",turArt(false)||turArt(true)],["lv","Leistungs\u00advergleich",lvArt()],["training","Training",1],["event","Teamevent",1],["sonst","Sonstiges",1],["dienst","Dienst",!!$q("#pn_d")],["hinw","Hinweis",!$q("#mhn").hidden]].filter((x)=>x[2]);
   return'<h3 id="nanh" style="margin:0 0 16px">Was möchtest du anlegen?</h3><div class="nantl">'+T.map((x,i)=>'<button type="button" class="btn nant'+(i<3&&x[0]!=="training"?" nanh1":"")+'" data-nank="'+x[0]+'">'+svg(x[0])+"<span>"+x[1]+"</span></button>").join("")+'</div><div class="nanft" style="justify-content:flex-end"><button type="button" class="btn" id="na_c">Abbrechen</button></div>'}
 const dat=(id,v)=>lbl("Datum",inp(id,v,{t:"date",x:saisonMM()}),1);
 const zeit=(id,l,v)=>lbl(l,inp(id,v,{t:"time",w:110}),1);
@@ -5570,7 +5627,8 @@ function speichern(){
 {const a=$q("#mnew"),b=$q("#mser"),c=$q("#ng"),tr=$q("#tnew");if(a)a.onclick=()=>neuAnlegen();if(tr)tr.onclick=()=>neuAnlegen("training");if(b)b.onclick=()=>neuAnlegen("serie");if(c){c.onclick=()=>neuAnlegen();c.textContent="＋ Neu anlegen"}}
 box().addEventListener("click",(e)=>{const t=e.target;
   if(t.closest("[data-nanx]")||t.id==="na_c"){zu();return}
-  const k=t.closest("[data-nank]");if(k&&k.dataset.nank==="dienst"){zu();if(typeof go==="function")go("m");const p=$q("#pn_d"),b=$q("#mdn");if(p&&b){p.hidden=true;b.click();try{p.scrollIntoView({block:"start"})}catch(x){}}return}
+  const k=t.closest("[data-nank]");if(k&&k.dataset.nank==="dienst"){zu();if(typeof go==="function")go("m");const p=$q("#pn_d"),b=$q("#mdn");if(p&&b){p.hidden=true;b.click()}return}
+  if(k&&k.dataset.nank==="hinw"){zu();hinwNeu();return}
   if(k){zeig(k.dataset.nank||null);return}
   const sg=t.closest("[data-nseg] button");if(sg){const p=sg.parentNode;$a("button",p).forEach((b)=>{const on=b===sg;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
     if(p.dataset.nseg==="tm"){zeig(sg.dataset.v==="s"?"serie":"training");return}
@@ -8945,7 +9003,7 @@ if(!q("#stcss")){const s=document.createElement("style");s.id="stcss";s.textCont
 setInterval(()=>{try{apply()}catch(e){}},1000);
 })();
 </script>
-<script>/* ---------- ESC-Taste schließt das oberste Fenster wie der Schließen-Knopf (Computer) ----------
+<script>/* ---------- ESC-Taste (Computer) und Klick neben das Fenster (überall) schließen das oberste Fenster wie der Schließen-Knopf ----------
    Fenster mit eigener ESC-Regel schließen weiter selbst; sonst klickt ESC den Schließen-/Abbrechen-Knopf des obersten Fensters.
    Nur wenn im Fenster etwas geändert wurde, das erst ein Speichern-Knopf sichert, kommt vorher die Frage „Änderungen speichern?“.
    Fenster ohne Speichern-Knopf speichern sofort beim Ändern, dort wird nicht gefragt. */
@@ -8967,7 +9025,7 @@ setInterval(()=>{try{apply()}catch(e){}},1000);
   const fensterVon=(t)=>{let o=null;for(let e=t;e&&e!==d.body;e=e.parentElement){if(e.nodeType===1&&gross(e)){o=e;break}}return o};
   const lab=(b)=>(b.getAttribute("aria-label")||b.getAttribute("title")||b.textContent||"").replace(/\s+/g," ").trim();
   const knoepfe=(o)=>[...o.querySelectorAll("button,[role=button],input[type=submit]")].filter((b)=>!b.disabled&&vis(b)&&b.getClientRects().length);
-  const SPEICH=/^(speichern|übernehmen|anlegen|hinzufügen|eintragen|erstellen|senden|absenden|abschicken)\b|speichern$/i;
+  const SPEICH=/^(speichern|übernehmen|anlegen|hinzufügen|eintragen|erstellen|senden|absenden|abschicken)\b|speichern( \(\d+\))?$/i;
   const speicherKnopf=(o)=>{const k=knoepfe(o);return k.find((b)=>SPEICH.test(lab(b))&&!/nicht speichern/i.test(lab(b)))||k.find((b)=>b.type==="submit"&&!/abbrechen|schließen/i.test(lab(b)))||null};
   const schliessKnopf=(o)=>{const k=knoepfe(o),t=(b)=>(b.textContent||"").trim();
     return k.find((b)=>/schließen$/i.test(b.getAttribute("aria-label")||b.getAttribute("title")||""))
@@ -8985,8 +9043,9 @@ setInterval(()=>{try{apply()}catch(e){}},1000);
   const merk=(e)=>{const f=feldVon(e.target);if(f&&!alt.has(f))alt.set(f,wert(f));
     if(f&&(f.type==="radio")&&f.name){d.querySelectorAll('input[type=radio][name="'+CSS.escape(f.name)+'"]').forEach((r)=>{if(!alt.has(r))alt.set(r,wert(r))})}};
   d.addEventListener("focusin",merk,true);d.addEventListener("pointerdown",merk,true);d.addEventListener("mousedown",merk,true);
-  const geaendert=(o)=>[...o.querySelectorAll(FELD)].some((f)=>alt.has(f)&&alt.get(f)!==wert(f));
-  const vergiss=(o)=>o.querySelectorAll(FELD).forEach((f)=>alt.delete(f));
+  /* data-neu: geändert über Knöpfe statt Felder (z. B. Heim/Auswärts, Spieler beim Dienst); .nanchip: Gegner beim neuen Turnier */
+  const geaendert=(o)=>!!o.querySelector("[data-neu],.nanchip,#vnsave")||[...o.querySelectorAll(FELD)].some((f)=>alt.has(f)&&alt.get(f)!==wert(f));
+  const vergiss=(o)=>{o.querySelectorAll(FELD).forEach((f)=>alt.delete(f));o.querySelectorAll("[data-neu]").forEach((x)=>x.removeAttribute("data-neu"))};
   const merkJetzt=(o)=>o.querySelectorAll(FELD).forEach((f)=>{if(alt.has(f))alt.set(f,wert(f))});
   const istZu=(b)=>/schließen$/i.test(b.getAttribute("aria-label")||b.getAttribute("title")||"")||/^((✕|×) ?)?(schließen|fenster schließen|abbrechen|zurück|‹ zurück|← zurück|fertig)$|^(✕|×)$/i.test((b.textContent||"").trim())&&!(/^(✕|×)$/.test((b.textContent||"").trim())&&(b.getAttribute("aria-label")||b.getAttribute("title")));
   /* Bereich, zu dem ein Knopf gehört: der nächste umgebende Teil mit Speichern-Knopf, sonst Formular/Karte/Seite */
@@ -9027,6 +9086,16 @@ setInterval(()=>{try{apply()}catch(e){}},1000);
   W.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!e.isTrusted||!beob)return;const r=beob.takeRecords();beob.disconnect();beob=null;const z=ziel0;ziel0=null;
     if(e.defaultPrevented||r.length||!z||!vis(z.o))return;
     if(zu(z))e.preventDefault()});
+  /* Klick neben das Fenster: die abgedunkelte Fläche dahinter (halb durchsichtig, bildschirmgroß). Fenster über den ganzen Bildschirm haben keine. */
+  const neben=(t)=>{const o=t&&t.nodeType===1?oben():null;if(!o||!o.contains(t))return null;if(t.classList.contains("qa-bg"))return o;
+    const r=t.getBoundingClientRect(),m=/^rgba\(.*,\s*([\d.]+)\)$/.exec(getComputedStyle(t).backgroundColor);
+    return m&&+m[1]>0&&+m[1]<1&&r.width>=W.innerWidth*0.9&&r.height>=W.innerHeight*0.85?o:null};
+  let ab=null;
+  W.addEventListener("pointerdown",(e)=>{ab=e.isTrusted&&!e.button?neben(e.target):null;if(ab)e.target.style.cursor="pointer"},true);   /* iPhone meldet den Klick nur bei „pointer“ */
+  W.addEventListener("click",(e)=>{if(!e.isTrusted)return;const s=ab,o=neben(e.target);ab=null;if(!o)return;
+    e.preventDefault();e.stopImmediatePropagation();if(s!==o)return;   /* im Fenster gedrückt, daneben losgelassen (Text markieren) */
+    const z={o,b:e.target.classList.contains("qa-bg")?null:schliessKnopf(o)};
+    if(speicherKnopf(o)&&geaendert(o))fragen(z);else zu(z)},true);
 })();
 </script>
 </body></html>
