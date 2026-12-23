@@ -1405,14 +1405,14 @@ function barsSvg(vals,labels,colorFn,lines){
   vals.forEach((v,i)=>{const x=i*w+L+4;if(v==null){o+='<rect x="'+x+'" y="'+(h-2)+'" width="26" height="2" fill="var(--ln)"/>'}else{const bh=v*h;o+='<rect x="'+x+'" y="'+(h-bh)+'" width="26" height="'+bh+'" rx="4" fill="'+colorFn(v)+'"/><text x="'+(x+13)+'" y="'+(h-bh-5)+'" text-anchor="middle" style="fill:var(--tx);font-size:12px;font-weight:600">'+Math.round(v*100)+"</text>"}o+='<text x="'+(x+13)+'" y="'+(h+17)+'" text-anchor="middle" style="font-size:11px">'+labels[i]+"</text>"});
   return o+"</svg>";
 }
-/* Profil: Ringe statt Kacheln. ringHtml = Training + Spiele, bei „Detailliert“ dazu Spielzeit (ohne Twin/Halle, Torhüter ohne Farbe) */
+/* Profil: Ringe statt Kacheln. ringHtml = Training + Spielzeit (ohne Twin/Halle, Torhüter ohne Farbe), bei „Detailliert“ dazu Spiele */
 const pcR=(x)=>x==null?"–":Math.round(x*100)+" %";
 function ringHtml(R,voll){
   const sp=R.spiel,q=R.training,tw=R.spieler.torwart,cT=R.farbeTraining,cS=tw?0:R.farbeSpielzeit,f6=(x,f)=>x==null?0:f(x);
   const ring=(ti,v,col,txt,sub,l2,w2,c2)=>{const u=2*Math.PI*42;return'<div class="card"><h3>'+ti+'</h3><svg class="nring" viewBox="0 0 104 104" role="img" aria-label="'+ti+" "+txt+(sub?" "+sub:"")+'"><circle cx="52" cy="52" r="42" fill="none" stroke="var(--grs)" stroke-width="10"/>'+(v?'<circle cx="52" cy="52" r="42" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(u*Math.min(1,v))+" "+u+'" transform="rotate(-90 52 52)"/>':"")+'<text x="52" y="'+(sub?53:59)+'" text-anchor="middle" style="font-size:'+(sub?25:22)+'px;font-weight:700;fill:var(--tx)">'+txt+"</text>"+(sub?'<text x="52" y="69" text-anchor="middle" style="font-size:12px;fill:var(--mu)">'+sub+"</text>":"")+"</svg><p>"+l2+'<b class="'+(c2?"nc"+c2:"")+'">'+w2+"</b></p></div>"};
   return ring("Training",q.gewichtet,cT?CC[cT]:"var(--ac)",pcR(q.gewichtet),"","Letzte 60 Tage",pcR(q.l2mGewichtet),f6(q.l2mGewichtet,U13.farbeTraining))
-  +(voll?ring("Spielzeit",sp.gewichtet,cS?CC[cS]:"var(--ac)",pcR(sp.gewichtet),"","Letzte 60 Tage",pcR(sp.l2mGewichtet),tw?0:f6(sp.l2mGewichtet,U13.farbeSpielzeit)):"")
-  +ring("Spiele",sp.spiele?sp.kader/sp.spiele:0,"var(--ac)",sp.kader,"von "+sp.spiele,voll?"Minuten gespielt":"Spielzeit",voll?mn(sp.minuten):pcR(sp.imKader),0);
+  +ring("Spielzeit",sp.gewichtet,cS?CC[cS]:"var(--ac)",pcR(sp.gewichtet),"","Letzte 60 Tage",pcR(sp.l2mGewichtet),tw?0:f6(sp.l2mGewichtet,U13.farbeSpielzeit))
+  +(voll?ring("Spiele",sp.spiele?sp.kader/sp.spiele:0,"var(--ac)",sp.kader,"von "+sp.spiele,"Minuten gespielt",mn(sp.minuten),0):"");
 }
 /* Einfaches Profil (Spieler/Eltern, auch als festes HTML im Spielerlink): Ringe, darunter Ziele und Notizen (Reihenfolge per CSS .pzn), alles Weitere zum Aufklappen */
 function simpHtml(S,R,zl){
@@ -1423,7 +1423,7 @@ function simpHtml(S,R,zl){
   const zn=["e","u","v","t"].filter((k)=>!zl[k]).map((k)=>SL[k]),ex='<p class="ex"><b>Gewichtet</b>: '+(zn.length?(zn.length>1?zn.slice(0,-1).join(", ")+" und "+zn[zn.length-1]+" zählen":zn[0]+" zählt")+" nicht als Fehlen.":"Jedes Fehlen zählt.")+"</p>";
   return'<div class="nri">'+ringHtml(R)+"</div>"
   +'<div class="nun">'+klapp("Training im Detail",q.x+" von "+q.einheiten,rowP("Dabei",q.x+" von "+q.einheiten)+rowP("Entschuldigt",q.e)+rowP("Unentschuldigt",q.u)+rowP("Verletzt",q.v)+rowP("Terminlich verhindert",q.t)+rowP("Beteiligung gewichtet",pc(q.gewichtet),cT)+rowP("Beteiligung absolut",pc(q.abs))+rowP("Letzte 60 Tage gewichtet",pc(q.l2mGewichtet),c6)+rowP("Trend Beteiligung",tr(q.trend),trendCls(q.trend))+ex)
-  +klapp("Spiele im Detail",sp.kader+" von "+sp.spiele,rowP("Im Kader",sp.kader+" von "+sp.spiele)+rowP("Abwesend",sp.t)+rowP("Verletzt",sp.v)+rowP("Nicht nominiert",sp.n)+rowP("Minuten gespielt",mn(sp.minuten))+rowP("Spielzeit, wenn im Kader",pc(sp.imKader))+rowP("Trend Spielzeit",tr(sp.trend),trendCls(sp.trend)))
+  +klapp("Spiele im Detail",sp.kader+" von "+sp.spiele,rowP("Im Kader",sp.kader+" von "+sp.spiele)+rowP("Abwesend",sp.t)+rowP("Verletzt",sp.v)+rowP("Nicht nominiert",sp.n)+rowP("Minuten gespielt",mn(sp.minuten))+rowP("Spielzeit gewichtet",pc(sp.gewichtet),R.spieler.torwart?0:R.farbeSpielzeit)+rowP("Spielzeit, wenn im Kader",pc(sp.imKader))+rowP("Letzte 60 Tage gewichtet",pc(sp.l2mGewichtet),R.spieler.torwart||sp.l2mGewichtet==null?0:U13.farbeSpielzeit(sp.l2mGewichtet))+rowP("Trend Spielzeit",tr(sp.trend),trendCls(sp.trend)))
   +klapp("Du und die Mannschaft","",vgl("Spielzeit, wenn im Kader",sp.imKader,avg((r)=>r.spiel.imKader))+vgl("Training gewichtet",q.gewichtet,avg((r)=>r.training.gewichtet))+vgl("Training absolut",q.abs,avg((r)=>r.training.abs)))+"</div>";
 }
 function renderProfile(){
@@ -1725,15 +1725,15 @@ function xProfil(pid){
   {const n=SIMPLE?2:3,rw=(W-2*M-16*(n-1))/n,pz=(v)=>v==null?"–":Math.round(v*100)+" %",f6=(v,f)=>v==null?0:f(v);let x=M;
     const ring=(ti,v,c,z,un,l2,w2,c2)=>{const cx=x+54,cy=144,u=2*Math.PI*34;s.r(x,92,rw,104,XC.card,10,1,XC.ln);s.raw('<circle cx="'+cx+'" cy="'+cy+'" r="34" fill="none" stroke="'+XC.track+'" stroke-width="8"/>'+(v?'<circle cx="'+cx+'" cy="'+cy+'" r="34" fill="none" stroke="'+c+'" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(u*Math.min(1,v))+" "+u+'" transform="rotate(-90 '+cx+" "+cy+')"/>':""));s.t(cx,un?cy+4:cy+6,z,un?19:17,XC.tx,{b:1,an:"middle"});if(un)s.t(cx,cy+17,un,9,XC.mu,{an:"middle"});s.t(x+108,122,ti,13,XC.tx,{b:1});s.t(x+108,146,l2,10,XC.mu);s.t(x+108,165,w2,15,c2?XA[c2]:XC.tx,{b:1});x+=rw+16};
     ring("Training",q.gewichtet,cT?XA[cT]:XC.ac,pz(q.gewichtet),"","Letzte 60 Tage",pz(q.l2mGewichtet),f6(q.l2mGewichtet,U13.farbeTraining));
-    if(!SIMPLE)ring("Spielzeit",sp.gewichtet,cS?XA[cS]:XC.ac,pz(sp.gewichtet),"","Letzte 60 Tage",pz(sp.l2mGewichtet),tw?0:f6(sp.l2mGewichtet,U13.farbeSpielzeit));
-    ring("Spiele",sp.spiele?sp.kader/sp.spiele:0,XC.ac,String(sp.kader),"von "+sp.spiele,SIMPLE?"Spielzeit":"Minuten gespielt",SIMPLE?pz(sp.imKader):mn(sp.minuten),0)}
+    ring("Spielzeit",sp.gewichtet,cS?XA[cS]:XC.ac,pz(sp.gewichtet),"","Letzte 60 Tage",pz(sp.l2mGewichtet),tw?0:f6(sp.l2mGewichtet,U13.farbeSpielzeit));
+    if(!SIMPLE)ring("Spiele",sp.spiele?sp.kader/sp.spiele:0,XC.ac,String(sp.kader),"von "+sp.spiele,"Minuten gespielt",mn(sp.minuten),0)}
   /* Karten */
   const cw=(W-2*M-16)/2,fm=forms(),byForm={};D.spiele.filter(U13.erreicht).forEach((g)=>{const o=byForm[g.form]||(byForm[g.form]={tot:0,k:0});o.tot++;const e=(g.spieler||{})[p.id];if(e&&e.status==="k")o.k++});
   const avg=(f)=>{const v=S.rows.map(f).filter((x)=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
   const card=(title,body)=>(sx,x,y)=>{const h0=body(XS(1,1),0,0,cw-24)+40;sx.r(x,y,cw,h0,XC.card,10,1,XC.ln);sx.t(x+12,y+20,title,10,XC.mu,{b:1});body(sx,x+12,y+30,cw-24);return h0};
   const paras=(sx,x,y,w,arr)=>{let yy=y;arr.forEach((t)=>{const L=xwrap(t,w,8.5);L.forEach((ln,i)=>sx.t(x,yy+10+i*11,ln,8.5,XC.mu));yy+=L.length*11+5});return yy-y};
   const cardsSimple=[
-    card("Spiele",(sx,x,y,w)=>{const h=xrows(sx,x,y,w,[["Im Kader",sp.kader+" von "+sp.spiele],["Abwesend",sp.t],["Verletzt",sp.v],["Nicht nominiert",sp.n],["Minuten gespielt",mn(sp.minuten)],["Spielzeit, wenn im Kader",pc(sp.imKader)],["Trend Spielzeit",xtrend(sp.trend).s,0,xtrend(sp.trend).c]]);return h}),
+    card("Spiele",(sx,x,y,w)=>{const h=xrows(sx,x,y,w,[["Im Kader",sp.kader+" von "+sp.spiele],["Abwesend",sp.t],["Verletzt",sp.v],["Nicht nominiert",sp.n],["Minuten gespielt",mn(sp.minuten)],["Spielzeit gewichtet",pc(sp.gewichtet),cS],["Spielzeit, wenn im Kader",pc(sp.imKader)],["Letzte 60 Tage gewichtet",pc(sp.l2mGewichtet),tw||sp.l2mGewichtet==null?0:U13.farbeSpielzeit(sp.l2mGewichtet)],["Trend Spielzeit",xtrend(sp.trend).s,0,xtrend(sp.trend).c]]);return h}),
     card("Training",(sx,x,y,w)=>{const zn=["e","u","v","t"].filter((k)=>!zl[k]).map((k)=>SL[k]);const h=xrows(sx,x,y,w,[["Dabei",q.x+" von "+q.einheiten],["Entschuldigt",q.e],["Unentschuldigt",q.u],["Verletzt",q.v],["Terminlich verhindert",q.t],["Beteiligung gewichtet",pc(q.gewichtet),cT],["Beteiligung absolut",pc(q.abs)],["Letzte 60 Tage gewichtet",pc(q.l2mGewichtet),q.l2mGewichtet==null?0:U13.farbeTraining(q.l2mGewichtet)],["Trend Beteiligung",t0.s,0,t0.c]]);return h+4+paras(sx,x,y+h+4,w,["Gewichtet: "+(zn.length?(zn.length>1?zn.slice(0,-1).join(", ")+" und "+zn[zn.length-1]+" zählen":zn[0]+" zählt")+" nicht als Fehlen.":"Jedes Fehlen zählt.")])}),
     card("Du und die Mannschaft",(sx,x,y,w)=>{const it=[["Spielzeit, wenn im Kader",sp.imKader,avg((r)=>r.spiel.imKader)],["Training gewichtet",q.gewichtet,avg((r)=>r.training.gewichtet)],["Training absolut",q.abs,avg((r)=>r.training.abs)]];let cy=y;it.forEach((z)=>{const mx=x+w*Math.min(z[2]||0,1);sx.t(x,cy+10,z[0],10,XC.tx);sx.t(x+w,cy+10,pc(z[1]),10,XC.tx,{an:"end",b:1});sx.r(x,cy+18,w,7,XC.track,3.5);sx.r(x,cy+18,w*Math.min(z[1]||0,1),7,XC.ac,3.5);sx.r(mx-1,cy+15,2,13,XC.tx,1);const la="Mannschaft "+pc(z[2]),lw=xtw(la,8.5);sx.t(Math.max(x,Math.min(mx-lw/2,x+w-lw)),cy+38,la,8.5,XC.mu);cy+=50});return cy-y})
   ];
@@ -4636,7 +4636,7 @@ const bgPick=()=>{const b=SNAP.bg,t=document.querySelector("#vw2 .vh");if(!b||!b
   const e=document.createElement("select");e.id="vbg";e.setAttribute("aria-label","Hintergrund");e.innerHTML='<option value="">Hintergrund: Standard</option><option value="bild">Hintergrund: Bild</option>';e.value=v;
   e.onchange=()=>{try{e.value?localStorage.setItem("u13vbg",e.value):localStorage.removeItem("u13vbg")}catch(x){}useBg()};t.appendChild(e)};
 /* LKV: Aufbau der Links. Erhöhen, wenn neuer Inhalt in die Links kommt – dann werden alle sofort neu veröffentlicht (2 = Spielerfoto im Kopf, 3 = Dienste in der Übersicht, 4 = Liga: Tabelle von FUSSBALL.DE, kein Ergebnis bei nicht gewerteten Spielen, 5 = anklickbare Adressen in Hinweisen, 6 = Hinweise nur für Spieler oder nur für Eltern, 7 = Aufgaben und Empfänger in Hinweisen, 8 = neue Übersicht: Treffen/Beginn/Ende/Gegner im Terminplan, 9 = Antworten auf Aufgaben, Schrift in Hinweisen, Erledigt-Anzeige, 10 = Aufgaben nur für Spieler (nicht im Teamlink), 12 = Ort bei Terminen für Fenster mit Route, 13 = Profil mit Ringen) */
-const LKV=14;
+const LKV=15;
 const dzSig=()=>JSON.stringify(Object.keys(L).sort().filter((k)=>L[k].aktiv&&L[k].key).map((k)=>[k]))+"|"+LKV;
 /* Hinweise für einen Spielerlink: nur die an die ganze Mannschaft oder an ihn; bei „Aufgabe mit Abhaken“ sein geheimer Pfad (s). Empfängerliste bleibt draußen.
    Antworten nur an die Trainer: eigener Pfad je Spieler (rs); für alle sichtbar: der gemeinsame Pfad der Aufgabe. */
@@ -7455,7 +7455,7 @@ document.addEventListener("change",(e)=>{const t=e.target;if(!t)return;
 TABF.ver=tabVer;TABF.X={allV,vSort,obsOf,persOf,kmTxt,vpn};K.vList=vList;K.vFind=vFind;K.vClick=vClick;
 })();
 
-/* ===== Kader Teil N (nur Mannschafts-App): Kopf, Reiter, Übersicht, Scouting, Vereine, Spielfeld, Einstellungen, Neue Planung.
+/* ===== Kader Teil N : Kopf, Reiter, Übersicht, Scouting, Vereine, Spielfeld, Einstellungen, Neue Planung.
    Überschreibt die Reiter aus kader_a/c/f/v.js; Spieler (Board, Liste, Profil) liegt weiter dort bzw. in kader_l.js. ===== */
 (function(){
 const K=window.__kader,KD=K.KD,ks=K.ks,TABF=K.TABF,E=K.E,chip=K.chip,sel=K.sel,fl=K.fl,mem=K.mem,fd=K.fd,td=K.td,$k=(q)=>document.querySelector(q);
@@ -9337,7 +9337,7 @@ if(!q("#stcss")){const s=document.createElement("style");s.id="stcss";s.textCont
 setInterval(()=>{try{apply()}catch(e){}},1000);
 })();
 
-/* ===== Einstellungen als Liste (nur Mannschafts-App, 22.12.2026) =====
+/* ===== Einstellungen als Liste (22.12.2026) =====
    Alle Karten behalten ihre Kennungen und ihre Funktion; hier wird nur umsortiert, zusammengefasst und ein-/ausgeblendet. */
 (function(){
 "use strict";
