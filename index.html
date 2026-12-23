@@ -8008,7 +8008,7 @@ function gcRender(busyTx){
   if(busyTx)tx=busyTx;
   else if(P.on&&!gcNet())tx="Kein Internet. Der Kalender wird abgeglichen, sobald wieder Netz da ist.";
   else if(gcFail)tx="Fehler: "+gcFail;
-  else if(!P.on)tx="Nicht verbunden. Trage unten die Client-ID ein und tippe auf „Mit Google verbinden“.";
+  else if(!P.on)tx="Nicht verbunden. Trage unter „Weiteres“ die Client-ID ein und tippe auf „Mit Google verbinden“.";
   else if(gcPend&&gcNoAuto)tx="Es gibt Änderungen. Tippe auf „Jetzt abgleichen“, dann wird der Kalender abgeglichen.";
   else if(gcPend)tx="Es gibt Änderungen. Tippe kurz irgendwo in der App, dann wird der Kalender abgeglichen (Google fragt ggf. kurz nach).";
   else{let i=gcInfo;if(!i){try{i=JSON.parse(gcLs("u13gcinfo")||"null")}catch(e){}}
@@ -9046,6 +9046,130 @@ const CSS='.stl{display:grid;gap:8px}.stopt{all:unset;box-sizing:border-box;disp
 if(!q("#stcss")){const s=document.createElement("style");s.id="stcss";s.textContent=CSS;document.head.appendChild(s)}
 
 setInterval(()=>{try{apply()}catch(e){}},1000);
+})();
+
+/* ===== Einstellungen als Liste (nur Mannschafts-App, 22.12.2026) =====
+   Alle Karten behalten ihre Kennungen und ihre Funktion; hier wird nur umsortiert, zusammengefasst und ein-/ausgeblendet. */
+(function(){
+"use strict";
+const W=window;if(W.__VIEWER||W.__SCOUT||!document.getElementById("etb"))return;
+const q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+const ph=()=>matchMedia("(max-width:900px)").matches,E=(s)=>String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const val=(s)=>{const e=q(s);return e?String(e.value||"").trim():""},cardOf=(s)=>{const e=q(s);return e&&e.closest(".etp>.card")};
+/* Karten einmal benennen und richtig einsortieren */
+function ordnen(){
+  const nm=(s,id)=>{const c=cardOf(s);if(c&&!c.id)c.id=id};nm("#esa","eisai");nm("#bgL","eibg");nm("#eps","eipos");nm("#efm","eifm");nm("#ear","eiar");nm("#ezl","eizl");nm("#bjs","eibk");
+  /* 2 Saison, Mannschaft und Verein in einer Karte, Felder in einem Raster */
+  const sa=q("#eisai"),vr=q("#vrcard");if(sa&&vr&&!q("#eigr")){const g=document.createElement("div");g.id="eigr";["esa","emn","evn","eort","ehp"].forEach((i)=>{const l=q("#"+i).closest("label");l.removeAttribute("style");l.dataset.f=i;g.appendChild(l)});sa.insertBefore(g,q("#emsg"));q("h3",sa).textContent="Verein & Saison";vr.remove()}
+  /* 3 Hintergrund gilt je Gerät: zu „Für mich“, direkt nach „Darstellung“ */
+  const bg=q("#eibg"),me=q("#mecard");if(bg&&me&&me.nextElementSibling!==bg)me.after(bg);
+  /* 4 Veröffentlichen steht über den Spielerlinks */
+  const pl=q("#etp-l");if(pl&&!pl.dataset.ei){pl.dataset.ei="1";["lkp","lkc","pzc","ktc","lkx"].forEach((i)=>pl.appendChild(q("#"+i)))}
+  const fm=q("#eifm"),ar=q("#eiar");if(fm&&ar&&ar.nextElementSibling!==fm)fm.before(ar);
+  const pe=q("#lkpe");if(pe){const n=q(".note",pe.closest("label"));if(n)n.textContent="Aus: Im Link stehen nur Termine und Liga."}
+  /* 5 „hinzufügen“ öffnet erst die Felder */
+  ["epa","efa","eaa"].forEach((i)=>{const b=q("#"+i),r=b&&b.closest(".bar");if(r&&!r.dataset.ei){r.dataset.ei="1";r.classList.add("eizu")}});
+  /* 6 Installieren: nur das Gerät, das man gerade benutzt; nicht erkannt = alle Anleitungen wie bisher */
+  const ul=q("#u13inst ul");if(ul&&!ul.dataset.ei){ul.dataset.ei="1";const u=navigator.userAgent,i=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?0:/Android/.test(u)?1:/Macintosh|Windows NT|CrOS|X11/.test(u)?2:-1;if(i>=0){const li=[...ul.children],d=document.createElement("details"),u2=document.createElement("ul");
+    u2.style.cssText=ul.style.cssText;d.innerHTML='<summary class="note" style="cursor:pointer">Andere Geräte</summary>';li.forEach((l,k)=>{if(k!==i)u2.appendChild(l)});d.appendChild(u2);const n=ul.nextElementSibling;if(n)d.appendChild(n);ul.after(d)}}
+  /* 7 Kalender: Stand und Knopf zuerst, Texte eingeklappt */
+  const gb=q("#gcbody"),gs=q("#gcst");if(gb&&!gb.dataset.ei){gb.dataset.ei="1";const D=qa(":scope>details",gb),P=qa(":scope>p.note:not(#gcst)",gb),bar=q("#gcconn").closest(".bar"),home=q("#gchome").closest(".bar"),w=D[0];gb.prepend(gs);gs.after(bar);bar.after(home);home.after(w);if(D[1]){D[1].style.margin="8px 0 0";w.appendChild(D[1])}P.forEach((p)=>{p.style.margin="8px 0 0";w.appendChild(p)});if(!val("#gccid"))w.open=false}
+  const fz=q('[data-gc="fz"]'),nw=q("#gcnow");if(fz&&nw)fz.hidden=nw.hidden;
+  /* 8 alter Verweis „jetzt unter Termine“ */
+  const hm=q("#hnmv");if(hm)hm.style.display="none";
+}
+const an=(c,a,b)=>c?a:b,num=(n,e,m)=>n+" "+(n===1?e:m);
+const IT=[
+ {g:"Mannschaft",t:"m",k:"umfang",n:"Umfang der App",s:["#stcardw","#bwcard"],v:()=>W.__STUFE?W.__STUFE[W.__STUFE.get()].n:""},
+ {g:"Mannschaft",t:"m",k:"verein",n:"Verein & Saison",s:["#eisai"],v:()=>[val("#emn"),val("#esa")].filter(Boolean).join(" · ")},
+ {g:"Mannschaft",t:"sd",k:"stamm",n:"Spieler & Trainer",sd:1,v:()=>num((D.spieler||[]).filter((p)=>p.aktiv!==false).length,"Spieler","Spieler")},
+ {g:"Mannschaft",t:"m",k:"zugang",n:"Zugang zur App",s:["#u13acc"],v:()=>{const n=qa("#u13accl [data-acr]").length;return n?num(n,"Person","Personen"):""}},
+ {g:"Spiele & Auswertung",t:"g",k:"fd",n:"FUSSBALL.DE",s:["#fdcardw"],v:()=>an(D.config&&D.config.fd&&D.config.fd.team,"Verknüpft","Nicht verknüpft")},
+ {g:"Spiele & Auswertung",t:"g",k:"pos",n:"Positionen",s:["#eipos"],v:()=>String(qa("#eps .pa:checked").length||"")},
+ {g:"Spiele & Auswertung",t:"g",k:"arten",n:"Spielarten & Spielformen",s:["#eiar","#eifm"],v:()=>""},
+ {g:"Spiele & Auswertung",t:"g",k:"farben",n:"Farben & Abwesenheiten",s:["#fgcard","#eizl"],v:()=>[0,1,2].map((i)=>val('[data-fg="t'+i+'"]')).filter(Boolean).join(" / ")},
+ {g:"Spieler & Eltern",t:"l",k:"links",n:"Links & Konten",s:["#lkp","#lkc"],v:()=>{const n=qa("#lkt .pill.ok").length;return n?n+" online":""}},
+ {g:"Spieler & Eltern",t:"l",k:"nachr",n:"Benachrichtigungen",s:["#pzc"],v:()=>{const a=qa("#pzl input");return a.length?a.filter((i)=>i.checked).length+" von "+a.length+" an":""}},
+ {g:"Spieler & Eltern",t:"l",k:"kont",n:"Kontakte im Wochenplan",s:["#ktc"],v:()=>String(qa("#kct [data-kt]").length||"Keine")},
+ {g:"Spieler & Eltern",t:"l",k:"demos",n:"Teamlink & Demos",s:["#lkx"],v:()=>{const n=qa("#lkxt [data-xak]:checked").length;return n?n+" an":"Aus"}},
+ {g:"Für mich",t:"p",k:"aus",n:"Darstellung",s:["#mecard","#eibg"],v:()=>({light:"Hell",dark:"Dunkel"}[val("#th")]||"Automatisch")},
+ {g:"Für mich",t:"p",k:"push",n:"Meine Benachrichtigungen",s:["#u13pushc"],v:()=>({an:"An",aus:"Aus",zu:"Blockiert",ios:"Erst installieren",nein:"Nicht möglich"}[(q("#u13pushc")||{dataset:{}}).dataset.st]||"")},
+ {g:"Für mich",t:"p",k:"kal",n:"Kalender",s:["#gccard"],v:()=>an(q("#gcnow")&&!q("#gcnow").hidden,"Verbunden","Nicht verbunden")},
+ {g:"Für mich",t:"p",k:"ki",n:"Sprachnotizen mit KI",s:["#vncard"],v:()=>an(q("#vnon")&&q("#vnon").checked,"An","Aus")},
+ {g:"Für mich",t:"p",k:"inst",n:"Als App installieren",s:["#u13inst"],v:()=>/schon installiert/.test((q("#u13inst")||{}).textContent||"")?"Fertig":""},
+ {g:"Sicherung",t:"s",k:"bk",n:"Sicherung",s:["#bkc","#eibk","#u13upd"],v:()=>{const b=q("#bks b");return b?b.textContent:""}},
+ {g:"Sicherung",t:"s",k:"saison",n:"Saisonwechsel & Archiv",s:["#swc","#arc"],v:()=>""}];
+const by=(k)=>IT.find((i)=>i.k===k);
+const tabDa=(t)=>{const b=q('#etb [data-et="'+t+'"]');return!!b&&getComputedStyle(b).display!=="none"};
+/* gibt es den Punkt für dieses Konto und diese Stufe? (Karte ohne unsere eigene Ausblendung betrachten) */
+const da=(i)=>{if(!tabDa(i.t))return false;return i.sd||i.s.some((s)=>{const c=q(s);if(!c||c.hidden)return false;const w=c.classList.contains("eiweg");c.classList.remove("eiweg");const d=getComputedStyle(c).display!=="none";if(w)c.classList.add("eiweg");return d})};
+let cur=null;
+const e=q("#e"),sd=q("#s"),nav=document.createElement("div"),back=document.createElement("button");
+nav.id="einav";back.id="eiback";back.type="button";back.innerHTML='<span aria-hidden="true">‹</span> Einstellungen';
+e.classList.add("eiA");
+function zeig(){   /* welche Karten sind zu sehen */
+  const on=cur,it=on&&by(on);
+  IT.forEach((i)=>(i.s||[]).forEach((s)=>{const c=q(s);if(c)c.classList.toggle("eiweg",i.k!==on)}));
+  ["m","g","l","p","s"].forEach((t)=>{const p=q("#etp-"+t);if(p)p.hidden=!it||it.t!==t});
+    const list=ph()&&!on;e.classList.toggle("eilist",list);e.classList.toggle("eidet",!!on);
+    const h=q("#e>h2");h.textContent=ph()&&it?it.n:"Einstellungen";
+  e.classList.toggle("eieins",!!it&&!it.sd&&it.s.length===1)}
+function navHtml(){let g="",h="";IT.filter(da).forEach((i)=>{if(i.g!==g){h+=(g?"</div>":"")+'<div class="eig"><b class="eigh">'+E(i.g)+'</b>';g=i.g}
+    h+='<button type="button" data-ei="'+i.k+'"'+((sd.hidden?cur:"stamm")===i.k?' class="on" aria-current="true"':"")+'><span>'+E(i.n)+'</span><em>'+E(i.v())+'</em></button>'});
+  return h+"</div>"+(q("#u13out")?'<div class="eig"><button type="button" data-ei="out"><span>Abmelden</span></button></div>':"")}
+let last="";
+function zeile(){   /* Spielerlinks am Handy: eine Zeile je Spieler, Antippen klappt die Knöpfe auf */
+  qa("#lkt tr[data-p]").forEach((r)=>{const c=r.cells[0],a=q('[data-k="acc"]',r);r.classList.toggle("eiauf",offen.has(r.dataset.p));const t=a?a.textContent.trim():"";if(c.dataset.ein!==t)c.dataset.ein=t})}
+const offen=new Set();
+function lauf(){if(typeof D==="undefined"||!D.ready)return;ordnen();
+  const host=sd.hidden?e:sd;if(nav.parentNode!==host){host.insertBefore(nav,q("h2",host).nextSibling);host.insertBefore(back,host.firstChild)}
+  sd.classList.add("eiA","eidet");{const x=q("#s .sdh-e");if(x)x.textContent=ph()?"Spieler & Trainer":"Einstellungen"}const h=navHtml();if(h!==last){last=h;nav.innerHTML=h}
+    if(!cur&&!ph()&&!e.hidden)cur=ls()||"umfang";
+  zeile();zeig()}
+const ls=()=>{try{const k=localStorage.getItem("u13ei");return k&&by(k)&&!by(k).sd?k:""}catch(x){return""}};
+function auf_(k){const i=by(k);if(!i)return;
+  if(i.sd){cur=null;q('nav button[data-s="s"]').click();lauf();return}
+  if(e.hidden)go("e");cur=k;try{localStorage.setItem("u13ei",k)}catch(x){}
+  lauf();try{scrollTo(0,0)}catch(x){}}
+document.addEventListener("click",(ev)=>{const t=ev.target,b=t.closest&&t.closest("[data-ei]");
+  if(b&&b.tagName==="BUTTON"){if(b.dataset.ei==="out"){q("#u13out").click();return}auf_(b.dataset.ei);return}
+  if(t.closest&&t.closest("#eiback")){cur=null;if(e.hidden)go("e");lauf();return}
+  const n=t.closest&&t.closest("nav button[data-s]");if(n&&n.dataset.s==="e"&&!t.closest("#einav")){if(ph())cur=null;setTimeout(lauf)}
+  const r=t.closest&&t.closest("#lkt tr[data-p] td:first-child");if(r&&matchMedia("(max-width:600px)").matches){const p=r.parentNode.dataset.p;offen.has(p)?offen.delete(p):offen.add(p);zeile()}});
+document.addEventListener("click",(ev)=>{const b=ev.target.closest&&ev.target.closest("#epa,#efa,#eaa");if(!b)return;const r=b.closest(".bar");if(r.classList.contains("eizu")){ev.stopPropagation();ev.preventDefault();r.classList.remove("eizu");const i=q("input",r);if(i)i.focus()}},true);
+/* alte Sprungziele aus dem Rest der App weiter bedienen */
+const o0=W.__etab,ZI={m:"umfang",g:"fd",p:"aus",s:"bk",l:"links"},ZS={links:"links",demos:"demos",nachr:"nachr",kont:"kont"};
+W.__etab=(x,s)=>{if(o0)o0(x,s);const k=x==="l"&&s?ZS[s]:ZI[x];if(k){cur=k}lauf()};
+const o1=W.__esub;W.__esub=(s)=>{if(o1)o1(s);if(ZS[s])cur=ZS[s];lauf()};
+q("#etb").addEventListener("click",(ev)=>{const b=ev.target.closest("button[data-et]");if(!b)return;if(b.dataset.et!=="sd")W.__etab(b.dataset.et)});
+const css=document.createElement("style");css.textContent=`
+.eiweg{display:none!important}#eiback,#etsub{display:none!important}body:not(.co) #etp-l>.card:not(.eiweg){display:block!important}#e #etsub{display:none!important}
+#eigr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#eigr label{display:block;margin:0!important}#eigr input{width:100%!important;box-sizing:border-box}#eigr [data-f=evn]{grid-column:1/-1}#emsg:empty,#emsg{display:none}
+.eizu label{display:none!important}
+#e .card>h3+#emsg{display:none}
+#einav{display:grid;gap:14px;align-content:start}.eig{background:var(--card);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+#einav .eigh{display:block;font-size:12.5px;font-weight:600;color:var(--mu);padding:12px 16px 4px}
+#einav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 16px;color:var(--tx);font-size:16px}
+#einav button+button{border-top:1px solid var(--ln)}#einav button span{flex:none;min-width:0}#einav button em{flex:1;min-width:0;text-align:right;font-style:normal;color:var(--mu);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#einav button::after{content:"›";color:var(--mu);font-size:20px;line-height:1}#einav button[data-ei=out]::after{content:""}#einav button[data-ei=out]{color:var(--r)}
+#einav button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.eiA #etb,.eiA #etb2{display:none!important}#mebar #u13out{display:none}
+@media(max-width:900px){.eiA.eilist .etp{display:none!important}.eiA.eidet>#einav{display:none}.eiA.eidet>#eiback{display:inline-flex!important;all:unset;cursor:pointer;align-items:center;gap:6px;color:var(--ac);font-size:16px;font-weight:600;min-height:40px}#eiback span{font-size:24px;line-height:1;margin-top:-3px}.eiA.eidet.eieins .etp .card>h3:first-child{display:none}}
+@media(min-width:901px){#e.eiA:not([hidden]),#s.eiA:not([hidden]){display:grid;grid-template-columns:286px minmax(0,1fr);gap:0 20px;align-items:start}.eiA>h2{grid-column:1/-1}.eiA>*{grid-column:2}.eiA>#einav{grid-column:1;grid-row:2/span 40;gap:8px}#einav button{min-height:31px;font-size:14.5px;padding:0 14px}#einav button em{font-size:12.5px}#einav button::after{display:none}#einav .eigh{padding:6px 14px 1px}#einav button+button{border-top:0}#einav button.on{background:var(--acs);color:var(--ac);font-weight:600}#eigr{grid-template-columns:repeat(4,minmax(0,1fr));max-width:900px}#eigr [data-f=evn]{grid-column:span 2}}
+@media(max-width:600px){
+#lkt td:nth-child(3),#lkt td:nth-child(4){display:none!important}#lkt tr.eiauf td:nth-child(3),#lkt tr.eiauf td:nth-child(4){display:flex!important}#lkt td:first-child{cursor:pointer;font-size:15px;color:var(--tx)}#lkt td:first-child::before{content:"▸";color:var(--mu);margin-right:8px;font-size:12px}#lkt tr.eiauf td:first-child::before{content:"▾"}#lkt td:first-child::after{content:attr(data-ein);display:block;margin-left:19px;font-size:12.5px;color:var(--mu)}
+#lkt tr{border:0!important;border-top:1px solid var(--ln)!important;border-radius:0!important;margin:0!important;padding:8px 0!important}
+.tw:has(>#eps),.tw:has(>#efm),.tw:has(>#ear){overflow:visible}#eps,#efm,#ear,#eps tbody,#efm tbody,#ear tbody{display:block;width:100%;min-width:0!important}#eps tr:has(th),#efm tr:has(th),#ear tr:has(th){display:none}
+#eps tr,#efm tr,#ear tr{display:grid;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}#eps td,#efm td,#ear td{display:block;width:auto!important;max-width:none!important;position:static!important;box-shadow:none!important;padding:0!important;border:0!important;text-align:left!important;min-width:0;white-space:normal}#eps input:not([type=checkbox]),#efm input:not([type=checkbox]),#ear input:not([type=checkbox]),#ear select{width:100%!important;min-width:0!important;box-sizing:border-box}
+#eps tr{grid-template-columns:64px minmax(0,1fr) 24px 72px}#eps td:nth-child(4),#eps td:nth-child(5){display:none}#eps td:last-child,#efm td:last-child,#ear td:last-child{font-size:12px}
+#efm tr{grid-template-columns:70px minmax(0,1fr) 26px 62px}#efm td:nth-child(4){display:none}
+#ear tr{grid-template-columns:58px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}#ear td:nth-child(1){grid-column:1/4}#ear td:nth-child(7){grid-column:4;grid-row:1;text-align:right!important}#ear td:nth-child(6){display:none}#ear td:nth-child(n+2):nth-child(-n+5)::before{display:block;font-size:11.5px;color:var(--mu);margin-bottom:2px}#ear td:nth-child(2)::before{content:"Gewertet"}#ear td:nth-child(3)::before{content:"Spielform"}#ear td:nth-child(4)::before{content:"Spieler"}#ear td:nth-child(5)::before{content:"Minuten"}}
+`;document.head.appendChild(css);
+matchMedia("(max-width:900px)").addEventListener("change",lauf);
+const tippt=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|button)$/.test(a.type)};   /* beim Tippen nichts nebenher rechnen */
+setInterval(()=>{try{if((!e.hidden||!sd.hidden)&&!tippt())lauf()}catch(x){console.error("einst",x)}},600);
+document.addEventListener("click",()=>setTimeout(()=>{try{if(!e.hidden||!sd.hidden)lauf()}catch(x){}},0));
+W.__einst={IT,da,auf:auf_};
 })();
 </script>
 <script>/* ---------- ESC-Taste (Computer) und Klick neben das Fenster (überall) schließen das oberste Fenster wie der Schließen-Knopf ----------
