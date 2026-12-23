@@ -4253,7 +4253,7 @@ async function showExt(k,blob,key,n){
   const hide=(q)=>document.querySelectorAll(q).forEach((x)=>{x.style.display="none"});
   if(!window.__DEMO)hide('nav button[data-s="v"],nav button[data-s="fb"],nav button[data-s="e"],nav button[data-s="k"]');
   const XI=["xa","xsp","xp","xpa","xnw","xq","xtm","xts","xga","xsw","xsk","xnt","xnz"];
-  const OKS=(window.__DEMO?XI.map((i)=>"#"+i).join(",")+",.xth,#kps,[data-bkf],[data-bkq],[data-obf],":"")+"#mm,#ms,#ps,#so,#od,#qf,#fz,#fk,#fv,#fa,#wm,#wkd,#hmm,#th,#vbg",OKB=(window.__DEMO?XI.map((i)=>"#"+i+",#"+i+" button").join(",")+",[data-kt],[data-vsel],[data-bkm],[data-bkv],[data-bkt],#vdseg button,[data-vc],":"")+"#sseg button,#etb button,#etb2 button,#etsub button,.ausw button,#tbk,#pmode button,#bprev,#bnext,#mprev,#mnext,#wprev,#wnext,#pprev,#pnext,#vw button,#vd button,#odb,nav button,#hn button,#nfbt,.lgq";
+  const OKS=(window.__DEMO?XI.map((i)=>"#"+i).join(",")+",.xth,#kps,[data-bkf],[data-bkq],[data-obf],[data-vf],[data-vq],":"")+"#mm,#ms,#ps,#so,#od,#qf,#fz,#fk,#fv,#fa,#wm,#wkd,#hmm,#th,#vbg",OKB=(window.__DEMO?XI.map((i)=>"#"+i+",#"+i+" button").join(",")+",[data-kt],[data-vsel],[data-bkm],[data-bkv],[data-bkt],#vdseg button,[data-vc],[data-vo],[data-vdue],":"")+"#sseg button,#etb button,#etb2 button,#etsub button,.ausw button,#tbk,#pmode button,#bprev,#bnext,#mprev,#mnext,#wprev,#wnext,#pprev,#pnext,#vw button,#vd button,#odb,nav button,#hn button,#nfbt,.lgq";
   const cut=(q,f)=>{const e=document.querySelector(q);if(e){const c=f?f(e):e;if(c)c.style.display="none"}};
   const pass=()=>{
     document.querySelectorAll("main input,main textarea,main select").forEach((x)=>{if(!x.matches(OKS)&&!x.disabled)x.disabled=true});
@@ -6565,7 +6565,7 @@ function plSync(){if(window.__KPLAN||window.__DEMO||window.__ROLE!=="voll"||!win
 const kRO=()=>!!(window.__KPLAN&&!window.__KPLAN.edit);
 const RO_ID=["kps","kbs","kpf","kfj","kfn","kfp","kfq","kfs","kft","kvs","kxth"],RO_KA=["gtog","phf","cust","pcancel","grund","posed","pedit"];
 function roLock(r){if(!kRO()||!r)return;
-  r.querySelectorAll("input,select,textarea").forEach((x)=>{if(!x.disabled&&RO_ID.indexOf(x.id)<0&&!x.matches("[data-obf],[data-fdq],[data-bkq],[data-bkf]"))x.disabled=true});
+  r.querySelectorAll("input,select,textarea").forEach((x)=>{if(!x.disabled&&RO_ID.indexOf(x.id)<0&&!x.matches("[data-obf],[data-fdq],[data-bkq],[data-bkf],[data-vq],[data-vf]"))x.disabled=true});
   r.querySelectorAll("[data-ka]").forEach((x)=>{if(RO_KA.indexOf(x.dataset.ka)>=0)return;if(x.dataset.ka==="pj"){if(!x.disabled)x.disabled=true}else if(x.style.display!=="none")x.style.display="none"});
   r.querySelectorAll("[draggable=true]").forEach((x)=>{x.draggable=false})}
 document.addEventListener("click",(e)=>{if(kRO()&&e.target.closest&&e.target.closest("#k [data-pchip],#k [data-fdc],#k [data-fdf],#k [data-fdx],#k [data-fdp],#k [data-fdl]")){e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -6631,7 +6631,7 @@ const CSS='#k{--pr:var(--ac);--prt:var(--ln)}#k .kpb{background:linear-gradient(
 const fl=(l,h,w)=>'<label'+(w?' style="grid-column:span '+w+'"':"")+">"+l+h+"</label>";
 const sel=(id,opts,cur,extra)=>'<select '+(id?id:"")+" "+(extra||"")+">"+opts.map((o)=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return'<option value="'+E(v)+'"'+(String(v)===String(cur==null?"":cur)?" selected":"")+">"+E(t)+"</option>"}).join("")+"</select>";
 const GROUPS=[["home","Übersicht",["home"]],["plan","Planung",["plan","feld"]],["db","Spieler",["pipe","db"]],["obs","Scouting",["obs","ver","in"]],["set","Einstellungen",["set"]]];
-const SUBL={plan:"Positionen",feld:"Spielfeld",db:"Liste",pipe:"Ablauf",obs:"Spielbesuche",ver:"Vereine","in":"Eingang"};
+const SUBL={plan:"Positionen",feld:"Spielfeld",db:"Liste",pipe:"Board",obs:"Spielbesuche",ver:"Vereine","in":"Eingang"};
 const HINT={home:"Auf einen Blick: Wie voll ist der Kader, wie lange bis zur Frist, was ist als Nächstes fällig?",plan:"Wer soll auf welcher Position spielen? Soll, Zusagen und Prognose je Position.",feld:"Aufstellung je Spielsystem. Jede Position doppelt besetzen (Stamm und Ersatz).",db:"Alle Spieler (eigene und externe) in einer Liste. Namen antippen für Details.",pipe:"Wo steht wer im Ablauf (Kontakt, Gespräch, Probetraining, Zusage)? Was ist fällig?",obs:"Wann besuchst du welchen Verein, um Spieler anzusehen?",ver:"Vereine mit Entfernung und Anlage. Die Entfernung wird bei Spielbesuchen automatisch übernommen.","in":"Meldungen über den Scouting-Link. Übernehmen legt den Spieler in der Liste an.",set:""};
 const grpOfTab=(t)=>GROUPS.find((g)=>g[2].indexOf(t)>=0)||GROUPS[0];
 function head(pl){const g=grpOfTab(ks.tab);ks.sub[g[0]]=ks.tab;const nIn=KD.inbox.length;
@@ -6702,10 +6702,10 @@ function renderKader(){if(typeof jgFix==="function")jgFix();plSync();const kaus=
   if(!pl&&window.__KPLAN)h+='<div class="card"><b>Diese Planung ist nicht (mehr) freigegeben.</b></div>';else if(ks.np||!pl)h+=newPlanCard();
   if(pl){
     if(ks.sf)h+=TABF.sf(pl);else if(ks.pe)h+=TABF.pe(pl);
-    else h+=({plan:1,db:1,obs:1,pipe:1}[ks.tab||"plan"]?kxCard({pipe:"status"}[ks.tab]||ks.tab||"plan"):"")+(TABF[ks.tab]||TABF.home)(pl)}
+    else h+=({plan:1,obs:1}[ks.tab||"plan"]?kxCard({pipe:"status"}[ks.tab]||ks.tab||"plan"):"")+(TABF[ks.tab]||TABF.home)(pl)}
   if(ks._lh===h&&r.firstChild&&!ks._rf){return}ks._lh=h;const y=window.scrollY;r.innerHTML=h;if(TABF.after)TABF.after(pl)}
 const force=()=>{ks._force=true;renderKader()};
-window.__kader={intern,roLock,plSync,isMit,mitLock,mitBtn,obsT,obsNote,kernJg,isKern,kernSplit,fjRow,pfill,pbar,pipeCmp,SORTO,ap,dnN,pst,prog,sstart,dn,kz,kzN,pchips,jgY,bewIn,mergeSnap,mapPos,pOf,wkOf,zus,KD,ks,TABF,E,nid,td,fd,fs,num,r1,days,chip,fl,sel,listEd,plan,savePlan,savePers,sv,pname,pfull,gebOf,posOf,haupt,score,calc,counted,inPlan,matrix,weakest,cands,prioIdx,lk,mem,spOf,jgLabel,jgOk,jgOf,newPlan,LIGA,FARBEN,DEF,STUFEN,renderKader,force,sizes,defPos};
+window.__kader={kxCard,intern,roLock,plSync,isMit,mitLock,mitBtn,obsT,obsNote,kernJg,isKern,kernSplit,fjRow,pfill,pbar,pipeCmp,SORTO,ap,dnN,pst,prog,sstart,dn,kz,kzN,pchips,jgY,bewIn,mergeSnap,mapPos,pOf,wkOf,zus,KD,ks,TABF,E,nid,td,fd,fs,num,r1,days,chip,fl,sel,listEd,plan,savePlan,savePers,sv,pname,pfull,gebOf,posOf,haupt,score,calc,counted,inPlan,matrix,weakest,cands,prioIdx,lk,mem,spOf,jgLabel,jgOk,jgOf,newPlan,LIGA,FARBEN,DEF,STUFEN,renderKader,force,sizes,defPos};
 window.renderKader=renderKader;
 TABF.plan=tabPlan;TABF.set=tabSet;
 /* kader_b.js und kader_c.js ergänzen TABF und die Ereignisse */
@@ -6747,6 +6747,7 @@ function personEd(pl){const p=ks.dr,ext=p.typ!=="eigen",isNew=ks.pe==="new";
 /* ---------- Datenbank ---------- */
 const fq=ks.flt;
 function dbList(pl){
+  if(K.vRows)return K.vRows(pl);   /* Auswahl der neuen Liste (Teil L) */
   let L=KD.pers.slice();if(fq.nur)L=L.filter((p)=>mem(p,pl));if(fq.typ)L=L.filter((p)=>(p.typ==="eigen"?"eigen":p.typ==="verein"?"verein":"extern")===fq.typ);
   if(fq.jgPl!==pl.id){fq.jgPl=pl.id;fq.jg=String(K.jgOf(pl.stufe,pl.saison))}const jj=fq.jg;if(jj&&jj!=="alle")L=L.filter((p)=>{const g=K.jgY(p);return!g||g.slice(0,4)===jj});
   if(fq.pos)L=L.filter((p)=>posOf(p)[fq.pos]);if(fq.q){const q=fq.q.toLowerCase();L=L.filter((p)=>(pfull(p)+" "+(p.verein||"")+" "+(p.mannschaft||"")).toLowerCase().includes(q))}
@@ -6847,7 +6848,7 @@ function kxStatus(pl){
 function kxTable(a,cols,rows,fz){fz=fz||9.5;const {M,W,C}=a;a.need(40);a.band("",20);a.y-=20;cols.forEach((c)=>a.s.t(c.x,a.y+14,c.h,9.5,C.ht,{b:1,an:c.r?"end":"start"}));a.y+=20;
   rows.forEach((r)=>{const ls=cols.map((c,i)=>c.w?xwrap(String(r[i]==null?"":r[i]),c.w,fz):[String(r[i]==null?"":r[i])]),n=Math.max(1,...ls.map((l)=>l.length)),h=n*(fz+3)+9;a.need(h);
     cols.forEach((c,i)=>ls[i].forEach((t,j)=>{if(t)a.s.t(c.x,a.y+fz+4+j*(fz+3),c.w?t:xcut(t,(c.max||90),fz),fz,(r.col&&r.col[i])||XC.tx,{an:c.r?"end":"start",b:c.b&&j===0})}));a.y+=h;a.s.l(M,a.y,W-M,a.y,XC.ln)})}
-function kxDb(pl){ks._xpl=pl;const L=dbList(pl),jj=ks.flt.jg,fl=[];if(ks.flt.q)fl.push("Suche: "+ks.flt.q);if(ks.flt.typ)fl.push(ks.flt.typ==="eigen"?"eigene":"externe");if(jj&&jj!=="alle")fl.push("Jahrgang "+jj);if(ks.flt.pos)fl.push("Position "+kzN(pl,ks.flt.pos));if(ks.flt.nur)fl.push("nur diese Planung");
+function kxDb(pl){ks._xpl=pl;const L=dbList(pl),jj=ks.flt.jg,fl=[];if(ks.flt.q)fl.push("Suche: "+ks.flt.q);if(ks.flt.typ)fl.push(ks.flt.typ==="eigen"?"eigene":ks.flt.typ==="verein"?"Verein":"externe");if(jj&&jj!=="alle")fl.push("Jahrgang "+jj);if(ks.flt.pos)fl.push("Position "+kzN(pl,ks.flt.pos));if(ks.flt.nur)fl.push("nur diese Planung");
   return kxDoc("Kaderplanung – Datenbank",L.length+" Einträge"+(fl.length?" · "+fl.join(" · "):""),(a)=>{const M=a.M;
     const cols=[{h:"Name",x:M+6,max:150,b:1},{h:"Jg.",x:M+196,max:30,r:1},{h:"Bew.",x:M+236,max:30,r:1},{h:"Verein",x:M+248,max:105},{h:"Positionen",x:M+358,max:100},{h:"Rolle",x:M+462,max:90},{h:"Planung / Wahrscheinlichkeit",x:M+556,max:130}];
     kxTable(a,cols,L.map((p)=>{const m=mem(p,pl),o=posOf(p),ks2=Object.keys(o).sort((u,v)=>o[v]-o[u]).map((k)=>kzN(pl,k)||k).join(", "),w=m&&wkOf(p,pl),sc=score(p,pl),g=jgY(p),ro=m&&lk(pl.rollen,m.rolle);
@@ -6874,9 +6875,9 @@ function kxHome(pl){
   h+='<div class="kg" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">';
   h+='<div class="card"><h3>Positionen</h3>'+M.rows.map((r)=>'<div class="row"><span><b>'+E(dn(r.x))+'</b> <span class="note">Soll '+r.soll+' · zugesagt '+r.zus+' · Prognose '+Math.round(r.erw)+'</span></span>'+bsc(r)+"</div>").join("")+'<div style="margin-top:8px"><button class="btn" data-kt="plan">Zur Planung</button></div></div>';
   h+='<div class="card"><h3>Als Nächstes</h3>'
-   +(due.length||noNext.length?due.slice(0,5).map((p)=>{const n=mem(p,pl).next,od=n.datum<t;return'<div class="row"><span><b>'+E(pname(p))+"</b> – "+E(n.text||"Schritt")+'</span><span class="'+(od?"kbad":"note")+'">'+E(fd(n.datum))+(od?" überfällig":"")+"</span></div>"}).join("")+(noNext.length?'<div class="note" style="margin-top:8px">Noch ohne nächsten Schritt (Schritt festlegen: Person öffnen, dort „Nächster Schritt“):</div>'+noNext.slice(0,6).map((p)=>'<div class="row"><span><b>'+E(pname(p))+'</b> <span class="note">'+E(p.verein||"extern")+'</span></span><button class="btn" data-ka="pedit" data-id="'+p.id+'">Schritt festlegen</button></div>').join("")+(noNext.length>6?'<div class="note">… und '+(noNext.length-6)+' weitere (Spieler › Ablauf)</div>':""):""):'<div class="note">Keine Schritte in den nächsten 7 Tagen fällig.</div>')
+   +(due.length||noNext.length?due.slice(0,5).map((p)=>{const n=mem(p,pl).next,od=n.datum<t;return'<div class="row"><span><b>'+E(pname(p))+"</b> – "+E(n.text||"Schritt")+'</span><span class="'+(od?"kbad":"note")+'">'+E(fd(n.datum))+(od?" überfällig":"")+"</span></div>"}).join("")+(noNext.length?'<div class="note" style="margin-top:8px">Noch ohne nächsten Schritt (Schritt festlegen: Person öffnen, dort „Nächster Schritt“):</div>'+noNext.slice(0,6).map((p)=>'<div class="row"><span><b>'+E(pname(p))+'</b> <span class="note">'+E(p.verein||"extern")+'</span></span><button class="btn" data-ka="pedit" data-id="'+p.id+'">Schritt festlegen</button></div>').join("")+(noNext.length>6?'<div class="note">… und '+(noNext.length-6)+' weitere (Spieler › Board)</div>':""):""):'<div class="note">Keine Schritte in den nächsten 7 Tagen fällig.</div>')
    +'<h3 style="margin-top:12px">Spielbesuche</h3>'+(obs.length?obs.slice(0,4).map((o)=>'<div class="row"><span>'+K.obsT(o).map((t)=>"<b>"+E(t.v||"?")+"</b>"+(t.m?" "+E(t.m):"")).join(" – ")+'</span><span class="note">'+E(fd(o.datum))+(o.zeit?" "+E(o.zeit):"")+"</span></div>").join(""):'<div class="note">Keine geplant.</div>')
-   +'<div style="margin-top:8px" class="kr"><button class="btn" data-kt="pipe">Ablauf</button><button class="btn" data-kt="obs">Spielbesuche</button></div></div>';
+   +'<div style="margin-top:8px" class="kr"><button class="btn" data-kt="pipe">Board</button><button class="btn" data-kt="obs">Spielbesuche</button></div></div>';
   h+='<div class="card"><h3>Stand der Kandidaten</h3>'+(ph.length?'<div class="kr">'+ph.map((g)=>chip(g.n+" · "+g.k,g.c)).join(" ")+"</div>":'<div class="note">Noch niemand mit Phase.</div>')+'<div class="note" style="margin-top:8px">'+all.length+" Personen in der Planung ("+all.filter((p)=>p.typ==="eigen").length+" eigene, "+all.filter((p)=>p.typ!=="eigen").length+" externe) · "+KD.pers.length+" in der Datenbank</div></div></div>";
   return h}
 TABF.home=kxHome;
@@ -7253,6 +7254,90 @@ css2.textContent='#k .kbt:has(.kmit){display:flex;align-items:center;gap:6px;fle
 +'#k .kbk{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 9px;margin-bottom:8px;cursor:grab;display:flex;flex-direction:column;gap:4px;font-size:13px}#k .kbt a{font-weight:700;cursor:pointer;color:var(--tx);text-decoration:none}#k .kbt a:hover{text-decoration:underline}#k .kbm{display:flex;gap:4px;flex-wrap:wrap}#k .kbn{font-size:12px}#k .kbs{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:4px 8px;margin-bottom:4px;font-size:12px}#k .kbs a{font-weight:600}#k .kbq{display:grid;grid-template-columns:1fr 1fr;gap:4px}#k .kbq select{min-width:0}#k .kbm .kc{white-space:normal;max-width:100%;line-height:1.25}#k .kbk select{font-size:12px;margin-top:2px;max-width:100%}#k .kbe{padding:8px;text-align:center}'
 +'';
 document.head.appendChild(css2);
+})();
+
+/* ===== Kader Teil L: Spieler als Board oder Liste, beide mit derselben Filterleiste ===== */
+(function(){
+const K=window.__kader,ks=K.ks,KD=K.KD,E=K.E,T=K.TABF,lk=K.lk,mem=K.mem,$k=(q)=>document.querySelector(q);
+const ph=()=>window.innerWidth<=760,touch=()=>ph()||matchMedia("(pointer:coarse)").matches,ro=()=>!!(window.__DEMO||(window.__KPLAN&&!window.__KPLAN.edit));
+const vf=ks.vf={q:"",art:"",jg:"",pos:"",pr:"",mit:"",um:"",so:"pr",due:false};
+const jg4=(p)=>String(K.jgY(p)||"").slice(0,4),nxt=(p,pl)=>(mem(p,pl)||{}).next||{};
+/* Fällig: nächster Schritt überfällig oder in den nächsten 7 Tagen, ohne Absagen */
+const isDue=(p,pl)=>{const n=nxt(p,pl);return!!(n.text&&n.datum&&n.datum<=new Date(Date.now()+7*864e5).toISOString().slice(0,10)&&!(lk(pl.phasen,mem(p,pl).phase)||{}).aus)};
+/* ---------- Auswahl ---------- */
+function rows(pl,board){
+  if(vf.pl!==pl.id){vf.pl=pl.id;vf.pos=vf.pr=""}   /* Positionen und Prioritäten gehören zur Planung */
+  const q=vf.q.trim().toLowerCase(),L=KD.pers.filter((p)=>{const m=mem(p,pl);
+    return(m||(!board&&vf.um))&&(!vf.art||p.typ===vf.art)&&(!vf.jg||jg4(p)===vf.jg)&&(!vf.pos||K.posOf(p)[vf.pos])&&(!vf.pr||(vf.pr==="-"?!(m||{}).prio:(m||{}).prio===vf.pr))
+      &&(!vf.mit||(m&&K.isMit(p,pl)?"1":"0")===vf.mit)&&(!vf.due||isDue(p,pl))&&(!q||(K.pfull(p)+" "+(p.verein||"")+" "+(p.mannschaft||"")).toLowerCase().includes(q))});
+  const nm=(a,b)=>K.pname(a).localeCompare(K.pname(b),"de"),sc=(a,b)=>(K.score(b,pl)||0)-(K.score(a,pl)||0),ri=(p)=>{const i=pl.rollen.findIndex((x)=>x.id===(mem(p,pl)||{}).rolle);return i<0?99:i},nd=(p)=>nxt(p,pl).datum||"9999";
+  return L.sort({n:nm,b:(a,b)=>sc(a,b)||nm(a,b),ro:(a,b)=>ri(a)-ri(b)||nm(a,b),s:(a,b)=>nd(a).localeCompare(nd(b))||nm(a,b),pr:(a,b)=>K.prioIdx(pl,mem(a,pl))-K.prioIdx(pl,mem(b,pl))||sc(a,b)||nm(a,b)}[vf.so])}
+/* Export der Liste (kxDb in Teil X) nimmt dieselbe Auswahl */
+K.vRows=(pl)=>{Object.assign(ks.flt,{q:vf.q,typ:vf.art,pos:vf.pos,jg:vf.jg||"alle",jgPl:pl.id,nur:!vf.um});return rows(pl,false)};
+/* ---------- Leiste ---------- */
+const opt=(k,l,a)=>"<label>"+l+'<select data-vf="'+k+'">'+a.map((v)=>'<option value="'+E(v[0])+'"'+(vf[k]===v[0]?" selected":"")+">"+E(v[1])+"</option>").join("")+"</select></label>";
+const cnt=(pl,board)=>rows(pl,board).length+" Spieler";
+function bar(pl,board){const m=ph(),n=["art","jg","pos","pr","mit","um"].filter((k)=>vf[k]&&!(board&&k==="um")).length,due=K.inPlan(pl).filter((p)=>isDue(p,pl)).length,jgs=[...new Set(KD.pers.map(jg4).filter(Boolean))].sort();
+  const ex='<details class="mfold"><summary>Export</summary>'+K.kxCard(board?"status":"db").replace(' style="margin:0 0 12px"',"")+"</details>";
+  const dueB=due||vf.due?'<button class="btn kvd'+(vf.due?" on":"")+'" data-vdue="1" aria-pressed="'+vf.due+'">Fällig <b>'+due+"</b></button>":"";
+  return'<div class="kv1"><input data-vq="1" type="text" placeholder="Suchen …" aria-label="Suchen" value="'+E(vf.q)+'"><button class="btn'+(ks.vfo?" on":"")+'" data-vo="1" aria-expanded="'+!!ks.vfo+'">Filter'+(n?" ("+n+")":"")+'<i class="chv'+(ks.vfo?"":" r")+'"></i></button>'+(m?"":dueB+'<span style="flex:1"></span>'+ex)
+    +'<button class="btn kvp" data-ka="pnew" aria-label="Person anlegen">＋'+(m?"":" Person")+"</button></div>"
+   +(m?'<div class="kv1 kv2"><span class="note" id="kvn">'+cnt(pl,board)+"</span>"+dueB+"</div>":"")
+   +(ks.vfo?'<div class="card kvf">'+opt("art","Art",[["","Alle"],["eigen","Eigene"],["verein","Aus dem Verein"],["extern","Externe"]])+opt("jg","Jahrgang",[["","Alle"]].concat(jgs.map((x)=>[x,x])))+opt("pos","Position",[["","Alle"]].concat(pl.pos.map((x)=>[x.name,K.dn(x)])))
+     +opt("pr","Priorität",[["","Alle"]].concat(pl.prios.map((x)=>[x.id,x.name]),[["-","Keine"]]))+opt("mit","Mitgeplant",[["","Alle"],["1","Ja"],["0","Nein"]])+(board||window.__KPLAN?"":opt("um","Zeigen",[["","Diese Planung"],["a","Alle gespeicherten Spieler"]]))
+     +opt("so","Sortieren",[["pr","Priorität"],["n","Name"],["b","Bewertung"],["ro","Rolle"],["s","Nächster Schritt"]])+(m?ex:"")+"</div>":"")}
+/* ---------- Karte (Board, am Handy auch Liste) ---------- */
+const posB=(p,pl)=>{const o=K.posOf(p);return'<span class="kvo">'+pl.pos.filter((x)=>o[x.name]).sort((a,b)=>o[b.name]-o[a.name]).map((x)=>'<span class="chip '+(o[x.name]===2?"pS":"pN")+'">'+E(K.kz(x))+"</span>").join("")+"</span>"};
+const step=(n)=>'<span class="kvs">'+E(n.text)+(n.datum?' <b class="'+(n.datum<K.td()?"kbad":"")+'">'+E(K.fs(n.datum))+"</b>":"")+"</span>";
+const who=(p)=>[jg4(p),p.typ==="eigen"?"eigener Spieler":p.verein].filter(Boolean).join(" · ");
+function card(p,pl,board){const m=mem(p,pl)||{},w=mem(p,pl)&&K.wkOf(p,pl),n=m.next||{},st=board?null:K.intern(p)?lk(pl.status,m.status):lk(pl.phasen,m.phase),mv=board&&touch()&&!ro();
+  const l=(st?K.chip(st.name.replace(/ \(.*/,""),st.c):"")+(w?K.chip(w.name,w.c):"")+(n.text?step(n):"");
+  return'<div class="kbk kvc kpb'+(mv?" kvw":"")+'" style="--pf:'+K.pfill(pl,m.prio)+'%"'+(board?' draggable="true" data-bkd="'+p.id+'"':"")+' data-vp="'+p.id+'"><div class="kvt"><a>'+E(K.pfull(p))+(mem(p,pl)&&K.isMit(p,pl)?' <i title="Mitgeplant">✓</i>':"")+"</a>"+posB(p,pl)+'</div><div class="note">'+E(who(p))+"</div>"+(l?'<div class="kvl">'+l+"</div>":"")
+   +(mv?'<select class="kvm" data-bkp="'+p.id+'" aria-label="Phase ändern"><option value="">'+(m.phase?"Ohne Phase":"Phase wählen …")+"</option>"+pl.phasen.map((x)=>'<option value="'+E(x.id)+'"'+(x.id===m.phase?" selected":"")+">"+E(x.name)+"</option>").join("")+'<option value="__out">Aus Planung nehmen</option></select>':"")+"</div>"}
+/* Planungs-Jahrgang oben, darunter „Andere Jahrgänge“ */
+const split=(L,pl,f,sep)=>{const s=K.kernSplit(L,pl);return s.k.map(f).join("")+(s.f.length?sep:"")+s.f.map(f).join("")};
+const SEP='<div class="kvj">Andere Jahrgänge</div>';
+/* ---------- Board ---------- */
+function cols(pl){const L=rows(pl,true),pz=(p)=>mem(p,pl).phase,has=(p)=>pl.phasen.some((x)=>x.id===pz(p)),o=L.filter((p)=>!has(p)),e=o.filter(K.intern),r=o.filter((p)=>!K.intern(p));
+  return(e.length?[{id:"eig",n:"Eigene Spieler",c:"gr",L:e}]:[]).concat(r.length?[{id:"",n:"Ohne Phase",c:"gr",L:r}]:[],pl.phasen.map((x)=>({id:x.id,n:x.name,c:x.c,L:L.filter((p)=>pz(p)===x.id)})))}
+const closed=(c)=>{const v=(ks.vcl||{})[c.id];return v===undefined?!c.L.length||(c.id==="eig"&&!vf.q.trim()):v};
+function board(pl){const A=cols(pl);
+  return'<div class="kvb" style="grid-template-columns:'+A.map((c)=>closed(c)?"42px":"minmax(var(--kvw),1fr)").join(" ")+'">'+A.map((c)=>{const z=closed(c);
+    return'<div class="kbc'+(z?" kvz":"")+'"'+(c.id==="eig"?"":' data-bkc="'+E(c.id)+'"')+'><button type="button" class="kvh" data-vc="'+E(c.id)+'" lang="de" aria-expanded="'+!z+'" style="border-color:var(--'+c.c+')"><b>'+E(c.n)+"</b><span>"+c.L.length+'</span><i class="chv'+(z?" r":"")+'"></i></button>'+(z?"":split(c.L,pl,(p)=>card(p,pl,true),SEP))+"</div>"}).join("")+"</div>"}
+/* ---------- Liste ---------- */
+const S=(k,p,a,v,st)=>K.sel('data-pm="'+k+'" data-id="'+p.id+'"'+(st||""),a,v),O=(a)=>[["","–"]].concat(a.map((x)=>[x.id,x.name]));
+function tr(p,pl){const m=mem(p,pl),w=m&&K.wkOf(p,pl),i=K.intern(p),n=(m&&m.next)||{};
+  return'<tr data-pid="'+p.id+'"'+(m?K.pbar(pl,m.prio):"")+">"+(vf.um?'<td class="kchk"><input type="checkbox" data-pm="inplan" data-id="'+p.id+'"'+(m?" checked":"")+' aria-label="In dieser Planung"></td>':"")+'<td class="kn kname" style="cursor:pointer"><b>'+E(K.pfull(p))+'</b><div class="note">'+E(who(p))+'</div></td><td class="kn">'+posB(p,pl)+"</td><td>"+K.bewIn(p)+"</td>"
+   +(m?"<td>"+(i?"":S("prio",p,[["","–"]].concat(pl.prios.map((x)=>[x.id,x.name.split(" ")[0]])),m.prio))+"</td><td>"+S("rolle",p,O(pl.rollen),m.rolle)+"</td><td>"+(i?S("status",p,O(pl.status),m.status):S("phase",p,O(pl.phasen),m.phase))+"</td><td>"+S("wk",p,[["","offen"]].concat(pl.wk.map((x)=>[x.id,x.name])),m.wk,w?' style="background:var(--'+w.c+"s);color:var(--"+w.c+')"':"")
+     +'</td><td class="kn">'+(n.text?step(n):ro()?"":'<button class="btn kva" data-ka="pedit" data-id="'+p.id+'">＋ Schritt</button>')+"</td><td>"+K.mitBtn(p,pl)+"</td>":'<td colspan="6" class="note">nicht in dieser Planung</td>')+"</tr>"}
+function list(pl){const L=rows(pl,false);if(!L.length)return'<div class="card note">Keine Spieler gefunden.</div>';
+  if(ph())return split(L,pl,(p)=>card(p,pl,false),SEP);
+  return'<div class="card tw" style="padding:0"><table class="ktab kvtab"><tr>'+(vf.um?"<th>Planung</th>":"")+["Name","Pos.","Bew.","Prio","Rolle","Stand","Wahrscheinlichkeit","Nächster Schritt","Mitplanen"].map((x)=>"<th>"+x+"</th>").join("")+"</tr>"+split(L,pl,(p)=>tr(p,pl),'<tr class="kfjr"><td colspan="'+(vf.um?10:9)+'">Andere Jahrgänge</td></tr>')+"</table></div>"}
+T.pipe=(pl)=>bar(pl,true)+'<div id="kvr">'+board(pl)+"</div>";
+T.db=(pl)=>bar(pl,false)+'<div id="kvr">'+list(pl)+"</div>";
+/* ---------- Ereignisse ---------- */
+const mine=(t)=>t.closest&&t.closest("#k")&&(ks.tab==="pipe"||ks.tab==="db");
+document.addEventListener("click",(e)=>{const t=e.target;if(!mine(t))return;let b;
+  if(t.closest("[data-vo]")){ks.vfo=!ks.vfo;K.force()}
+  else if(t.closest("[data-vdue]")){vf.due=!vf.due;K.force()}
+  else if(b=t.closest("[data-vc]")){const c=cols(K.plan()).find((x)=>x.id===b.dataset.vc);if(c){(ks.vcl=ks.vcl||{})[c.id]=!closed(c);K.force()}}
+  else if((b=t.closest("[data-vp]"))&&!t.closest("select")){const p=KD.pers.find((x)=>x.id===b.dataset.vp);if(p){ks.pe=p.id;ks.dr=JSON.parse(JSON.stringify(p));K.force();window.scrollTo(0,0)}}});
+document.addEventListener("change",(e)=>{const t=e.target;if(t.dataset&&t.dataset.vf&&mine(t)){vf[t.dataset.vf]=t.value;K.force()}});
+/* Beim Tippen nur das Ergebnis neu zeichnen, das Suchfeld bleibt stehen */
+document.addEventListener("input",(e)=>{const t=e.target;if(!t.dataset||t.dataset.vq==null||!mine(t))return;vf.q=t.value;const pl=K.plan(),r=$k("#kvr"),n=$k("#kvn"),bd=ks.tab==="pipe";if(!pl||!r)return;r.innerHTML=bd?board(pl):list(pl);if(n)n.textContent=cnt(pl,bd);ks._lh=null});
+let was=ph();window.addEventListener("resize",()=>{if(ph()===was)return;was=ph();const k=$k("#k");if(k&&!k.hidden&&!ks.pe&&(ks.tab==="pipe"||ks.tab==="db"))K.force()});
+/* ---------- Darstellung ---------- */
+const c=document.createElement("style");c.id="kvcss";
+c.textContent='#k .kv1{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}#k .kv1>input{flex:0 1 280px;min-width:0}#k .kv1 .btn{white-space:nowrap;flex:none}#k .kv1 .chv{margin-left:6px}#k .kv1 .btn.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}#k .kv1 details.mfold{flex:none}#k .kvd b{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--r);color:#fff;font-size:12px;text-align:center;margin-left:4px}#k .kv1 .kvp{background:var(--ac);color:#fff;border-color:var(--ac)}'
++'#k .kvf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}#k .kvf label{display:block;font-size:12px;color:var(--mu)}#k .kvf>label>select{width:100%;margin-top:3px}#k .kvf details{align-self:end}'
++'#k .kvb{--kvw:0px;display:grid;gap:8px;align-items:start}#k .kvh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:2px 4px 6px;margin-bottom:8px;border-bottom:3px solid;cursor:pointer;font-size:13px;color:var(--tx)}#k .kvh:focus-visible{outline:2px solid var(--ac)}#k .kvh b{min-width:0;overflow-wrap:anywhere;line-height:1.2}#k .kvh span{color:var(--mu)}#k .kvh .chv{margin-left:auto;opacity:.5}'
++'#k .kvc{padding:8px 9px 8px 15px;margin-bottom:6px;gap:3px;cursor:pointer;position:relative}#k .kvt{display:flex;gap:6px;justify-content:space-between;align-items:flex-start}#k .kvt a{font-weight:700;color:var(--tx);min-width:0}#k .kvt a i{font-style:normal;color:var(--g)}#k .kvo{display:inline-flex;gap:3px;flex:none}#k .kvl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:12px}#k .kvs b{font-weight:600;white-space:nowrap}#k .kvj{font-size:12px;font-weight:700;color:var(--mu);margin:10px 4px 6px}'
++'#k .kvw{padding-right:48px}#k .kvw::after{content:"⇄";position:absolute;right:8px;top:50%;margin-top:-17px;width:34px;height:34px;box-sizing:border-box;border:1px solid var(--ln);border-radius:9px;display:grid;place-items:center;color:var(--ac);pointer-events:none}#k .kvw .kvm{position:absolute;right:0;top:0;width:48px;height:100%;margin:0;opacity:0;cursor:pointer}#k .kvw:has(.kvm:focus-visible)::after{outline:2px solid var(--ac)}'
++'#k .kvtab th{text-align:left!important}#k .kvtab td{text-align:left}#k .kvtab select{min-width:0;width:100%;max-width:none}#k .kva{padding:2px 10px;min-height:30px;font-size:12px;color:var(--mu)}#k .kvtab .kvs{font-size:13px}'
++'@media(min-width:761px){#k .kvb .kvh .chv{display:none}#k .kvb .kvh b{hyphens:auto}#k .kvb .kvh span{margin-left:auto}#k .kvb .kvh{align-items:flex-start;min-height:46px}#k .kvb .kvt{flex-direction:column;gap:3px}#k .kvb .kvz{padding:8px 4px}#k .kvb .kvz .kvh{writing-mode:vertical-rl;border-bottom:0;border-right:3px solid;height:210px;width:auto;margin:0 auto;padding:4px;align-items:center;min-height:0}}'
++'@media(min-width:761px) and (max-width:1180px){#k .kvb{--kvw:164px;overflow-x:auto;padding-bottom:6px}#k .kvtab [data-pm=prio]{min-width:58px}#k .kvtab [data-pm=rolle],#k .kvtab [data-pm=phase],#k .kvtab [data-pm=status],#k .kvtab [data-pm=wk]{min-width:118px}}'
++'@media(max-width:760px){#k .kv1{flex-wrap:nowrap;margin-bottom:8px}#k .kv1>input{flex:1 1 auto}#k .kv2{justify-content:space-between;min-height:40px}#k .kvb{display:block}#k .kvb .kbc{min-height:0;background:none;padding:0;margin-bottom:10px}#k .kvh{min-height:44px;padding:4px;font-size:15px}#k .kvc{padding:10px 12px 10px 18px;font-size:15px}#k .kvw{padding-right:54px}#k .kvf{grid-template-columns:1fr 1fr}}';
+document.head.appendChild(c);
 })();
 
 /* ===== Kader Teil V: Vereine (anlegen, Entfernung, beobachtete Spieler) ===== */
