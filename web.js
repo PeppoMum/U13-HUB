@@ -51,6 +51,11 @@ if(VS)document.addEventListener("DOMContentLoaded",()=>{const st=document.create
   if(mf){const l=document.createElement("link");l.rel="manifest";l.href=mf;document.head.appendChild(l)}}
 const cfgOk=()=>!!(CFG.apiKey&&CFG.projectId&&CFG.authDomain&&!/DEIN|EINTRAGEN|XXXX/i.test(CFG.apiKey+CFG.projectId));
 const E=(s)=>String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Start: Aussehen (hell/dunkel, Hintergrund) steht vor dem ersten Bild fest. Trainer sehen eine graue Vorschau (Klasse laedt, siehe start.js), bis die Daten da sind;
+   Links für Spieler und Eltern bleiben leer, bis ihre Ansicht steht (Klasse vlink), statt kurz das Trainer-Menü zu zeigen. */
+{const DE=document.documentElement;
+  if(isViewerHash||isScout){DE.classList.add("vlink");document.addEventListener("DOMContentLoaded",()=>DE.classList.remove("vlink"))}
+  else{DE.classList.add("laedt");try{const t=localStorage.getItem("u13theme")||"";if(t)DE.setAttribute("data-theme",t);const c=localStorage.getItem((t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)?"u13bgD":"u13bgL");if(c)DE.style.setProperty("--bg",c)}catch(e){}}}
 const clean=(o)=>o==null?o:JSON.parse(JSON.stringify(o));
 
 /* ---------- Download: Datei direkt speichern ---------- */
@@ -130,7 +135,7 @@ const SHARED=(()=>{try{return localStorage.getItem("u13shared")==="1"}catch(e){r
 async function wipeLocal(){
   try{await fs.terminate()}catch(e){}
   try{await fs.clearPersistence()}catch(e){}
-  try{Object.keys(localStorage).filter((k)=>/^(u13v:|u13rolle$|u13role$|u13kz\.|u13wer\.|u13kpid$|u13kplanr$|u13ktok$)/.test(k)).forEach((k)=>localStorage.removeItem(k))}catch(e){}
+  try{Object.keys(localStorage).filter((k)=>/^(u13v:|u13rolle$|u13role$|u13kz\.|u13wer\.|u13kpid$|u13kplanr$|u13ktok$|u13uid$|u13menu$|u13kopf$)/.test(k)).forEach((k)=>localStorage.removeItem(k))}catch(e){}
 }
 async function signOutClean(){try{await auth.signOut()}catch(e){}await wipeLocal();location.reload()}
 
@@ -151,6 +156,7 @@ let ov=null,OVSUB="Nur für das Trainerteam",LINTRO="";
 function overlay(html){
   if(!document.getElementById("u13css")){const st=document.createElement("style");st.id="u13css";st.textContent=CSS;document.head.appendChild(st)}
   if(!ov){ov=document.createElement("div");ov.id="u13login";(document.body||document.documentElement).appendChild(ov)}
+  document.documentElement.classList.remove("laedt");
   ov.innerHTML='<div class="lc"><h1>'+nmWeb()+' · Teamzentrale</h1><p class="sb">'+OVSUB+'</p>'+html+"</div>";return ov;
 }
 const hideOverlay=()=>{if(ov){ov.remove();ov=null}};
@@ -222,11 +228,14 @@ function wdStart(){
       st.onclick=()=>{try{sessionStorage.removeItem(WD)}catch(e){}location.reload()}}
   },1000);
 }
+/* Firebase-Bausteine: gleichzeitig laden, ausgeführt wird in dieser Reihenfolge. Beginnt schon, während die Seite noch gelesen wird. */
+let sdkP=null;const sdkLaden=()=>sdkP||(sdkP=Promise.all(["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"].map((f)=>loadScript(SDK+f))));
+if(cfgOk()&&!isViewerHash&&!isScout)sdkLaden().catch(()=>{});
 async function start(){
   if(!cfgOk()){showSetup();{wdOff=true;return new Promise(()=>{})}}
   if(!window.__DEMO)wdStart();wdStep="bausteine";
   try{
-    for(const f of["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"])await loadScript(SDK+f);
+    await sdkLaden();
   }catch(e){overlay('<div class="ms er">Die Firebase-Bausteine konnten nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.</div>');{wdOff=true;return new Promise(()=>{})}}
   fb=window.firebase;fb.initializeApp(CFG);auth=fb.auth();fs=fb.firestore();wdStep="speicher";
   if(SHARED){try{await auth.setPersistence(fb.auth.Auth.Persistence.SESSION)}catch(e){}try{await fs.clearPersistence()}catch(e){}}
@@ -234,6 +243,7 @@ async function start(){
   wdStep="anmeldung";let u=await firstUser();
   if(!u){await showLogin();u=auth.currentUser}
   if(needsVerify(u)){try{await u.reload()}catch(e){}u=auth.currentUser;if(needsVerify(u)){await showVerify(u);u=auth.currentUser}}
+  if(schnell(u)){const co=lsG("u13role")!=="owner";wdStep="daten";addSignOut();window.__zugriffOk=true;window.__frisch=false;window.__fsFrueh=fs;setzeRolle(!co,"voll");pruefen(u,co);return wrap()}
   /* Zugriffstest; bei leerer Datenbank ein Grundgerüst anlegen, damit die Sicherung eingespielt werden kann */
   wdStep="zugriff";
   try{
@@ -247,22 +257,45 @@ async function start(){
     /* offline: weiter, die Daten kommen aus dem Gerätespeicher */
   }
   hideOverlay();addSignOut();window.__webFs=fs;
-  wdStep="rolle";await afterLogin();wdStep="daten";
+  wdStep="rolle";await afterLogin();wdStep="daten";if(!SHARED&&u)try{localStorage.setItem("u13uid",u.uid||"")}catch(e){}
   return wrap();
+}
+/* Schnellstart: Dieses Konto war auf diesem Gerät schon mit vollem Zugriff da. Dann erscheint sofort der letzte Stand vom Gerät, geprüft wird nebenher.
+   Bis die Prüfung durch ist (__frisch=false), schreibt die App nichts von selbst. */
+const lsG=(k)=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const schnell=(u)=>!!(u&&u.uid&&!SHARED&&!window.__DEMO&&!wdNoPers()&&lsG("u13uid")===u.uid&&(lsG("u13role")==="owner"||(lsG("u13role")==="co"&&lsG("u13rolle")==="voll")));
+async function pruefen(u,co){
+  try{await fs.doc("config/main").get()}
+  catch(e){if(denied(e)){try{localStorage.removeItem("u13uid")}catch(x){}
+    if(await kplanRole(u)){location.reload();return}
+    if(await kontoHas()){location.replace(location.pathname+location.search+"#konto");setTimeout(()=>location.reload(),50);return}
+    await wipeLocal();document.querySelectorAll("body>.app").forEach((x)=>x.remove());showDenied(u.email);return}}
+  const r=await holeRolle();
+  if(r.owner===co||r.role!=="voll"){location.reload();return}   /* Rolle hat sich geändert: neu starten, die neue Rolle ist schon gemerkt */
+  window.__webFs=fs;window.__frisch=true;document.dispatchEvent(new Event("u13frisch"));
+  await scoutUndKarten(!co);
 }
 /* ---------- Nach der Anmeldung: Rolle, Scouting-Schlüssel, Zugangsliste ---------- */
 let scoutKey="";
 const rndKey=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"")};
 const denied=(e)=>!!(e&&/permission|denied|insufficient/i.test(String(e.code)+" "+String(e.message)));
-async function afterLogin(){
+async function afterLogin(){const r=await holeRolle();if(!setzeRolle(r.owner,r.role,r.kpid))return;await scoutUndKarten(r.owner)}
+/* Rolle beim Server erfragen (ohne Netz: zuletzt gemerkte) und auf dem Gerät merken */
+async function holeRolle(){
   let owner=null;
   try{await fs.doc("ownercheck/x").get();owner=true}catch(e){if(denied(e))owner=false}
   try{if(owner===null)owner=localStorage.getItem("u13role")==="owner";else if(!SHARED)localStorage.setItem("u13role",owner?"owner":"co")}catch(e){if(owner===null)owner=false}
-  window.__webOwner=owner;
   let role="voll",kpid="";
   if(!owner){
     try{const em=((auth.currentUser&&auth.currentUser.email)||"").toLowerCase(),me=await fs.doc("trainer/"+em).get();role=(me.exists&&me.data()&&me.data().rolle)||"voll";kpid=(me.exists&&me.data()&&me.data().plan)||"";if(!SHARED)try{localStorage.setItem("u13rolle",role);localStorage.setItem("u13kplanr",kpid)}catch(e){}}
     catch(e){try{role=localStorage.getItem("u13rolle")||"lesen";kpid=localStorage.getItem("u13kplanr")||""}catch(x){role="lesen"}}
+  }
+  return{owner,role,kpid};
+}
+/* Rolle in der App setzen. Ergebnis: true = Scouting-Schlüssel und Karten folgen noch */
+function setzeRolle(owner,role,kpid){
+  window.__webOwner=owner;
+  if(!owner){
     /* Nur eine Kaderplanung: in der App wie „Nur Scouting“ (nur der Kader), dazu welche Planung und ob bearbeitet werden darf */
     if(role==="planlesen"||role==="planbearb"){window.__KPLAN={id:kpid,edit:role==="planbearb"};role="scout"}
   }
@@ -272,10 +305,13 @@ async function afterLogin(){
   if(window.__ROLE!=="scout")pushCard();
   if(window.__ROLE==="scout"){document.body.classList.add("scoutonly");const o=document.getElementById("u13out"),t=document.querySelector(".top .note");if(o&&t)t.appendChild(o)}   /* Scouts sehen keine Einstellungen: Abmelden bleibt oben */
   if(window.__ROLE==="lesen"||window.__ROLE==="scout"){const t=document.querySelector(".top .note");if(t){const sp=document.createElement("span");sp.style.marginLeft="8px";sp.textContent=window.__ROLE==="lesen"?"· Nur Ansicht":window.__KPLAN?(window.__KPLAN.edit?"· Nur Kaderplanung":"· Nur Kaderplanung (ansehen)"):"· Scouting-Zugang";t.appendChild(sp)}}
-  if(window.__ROLE==="scout"){window.__scoutLink=()=>"(nur für Trainer sichtbar)";return}
+  if(window.__ROLE==="scout"){window.__scoutLink=()=>"(nur für Trainer sichtbar)";return false}
+  if(window.__ROLE!=="lesen"){window.__scoutLink=()=>scoutKey?window.__WEB_BASE+"#scout."+scoutKey:"";window.__scoutNew=true}
+  return true;
+}
+async function scoutUndKarten(owner){
   if(window.__ROLE==="lesen"){try{const r=await fs.doc("config/scout").get();scoutKey=(r.exists&&r.data()&&r.data().k)||""}catch(e){}window.__scoutLink=()=>scoutKey?window.__WEB_BASE+"#scout."+scoutKey:"(nicht verfügbar)";return}
-  try{const r=await fs.doc("config/scout").get();let k=r.exists&&r.data()&&r.data().k;if(!k){k=rndKey();await fs.doc("config/scout").set({k})}scoutKey=k}catch(e){}
-  window.__scoutLink=()=>scoutKey?window.__WEB_BASE+"#scout."+scoutKey:"";window.__scoutNew=true;
+  try{const r=await fs.doc("config/scout").get();let k=r.exists&&r.data()&&r.data().k;if(!k){k=rndKey();await fs.doc("config/scout").set({k})}scoutKey=k;const i=document.getElementById("sclink");if(i)i.value=window.__scoutLink()}catch(e){}
   let last=null;
   fs.doc("config/main").onSnapshot((d)=>{const aus=!!(d.exists&&d.data()&&d.data().kaderAus);if(aus===last)return;const first=last===null;last=aus;
     const w=()=>fs.doc("pub/scout").set({aus}).catch(()=>{});
@@ -766,7 +802,17 @@ window.claude={use:async function(name){
 /* ---------- Offline-Start (Service Worker) und Installation ---------- */
 window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();instEv=e;window.dispatchEvent(new Event("u13inst"))});
 window.addEventListener("appinstalled",()=>{instEv=null;const b=document.getElementById("u13instb");if(b)b.style.display="none"});
-if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.protocol+"//"+location.hostname)){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.protocol+"//"+location.hostname)){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  /* Neue Fassung: die App startet vom Gerät, sw.js holt Neues im Hintergrund. Ist etwas Neues da, erscheint für Trainer ein kleiner Hinweis; antippen lädt neu.
+     Links für Spieler und Eltern bekommen die neue Fassung einfach beim nächsten Öffnen. */
+  const SW=navigator.serviceWorker,VK=document.documentElement.dataset.v||"";let ts=0;
+  const frag=()=>{const c=SW.controller;if(!c||!VK)return;ts=Date.now();try{c.postMessage({u13check:VK})}catch(e){}};
+  if(SW.addEventListener){
+    window.addEventListener("load",()=>setTimeout(frag,1500));
+    SW.addEventListener("controllerchange",()=>setTimeout(frag,1500));
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-ts>6e5)frag()});
+    SW.addEventListener("message",(e)=>{if(!e.data||!e.data.u13neu||isViewerHash||isScout||document.getElementById("u13neu"))return;
+      const b=document.createElement("button");b.type="button";b.id="u13neu";b.textContent="Neue Version · antippen";b.onclick=()=>{b.disabled=true;location.reload()};document.body.appendChild(b)})}}
 })();
 
 
@@ -812,3 +858,4 @@ if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.pro
   setInterval(tick,250);
   document.addEventListener("click",()=>{setTimeout(tick,60)},true);
 })();
+/*v:1a83369617d6*/

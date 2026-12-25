@@ -1,10 +1,24 @@
-/* Offline-Cache für die App-Hülle. Daten laufen über Firestore (eigene Offline-Speicherung).
-   Die Firebase-Bausteine (gstatic) werden mitgespeichert, damit die App auch ohne Netz startet. Version muss zu web.js passen. */
-const V="u13-v5",FILES=["./","./index.html","./web.js","./manifest.webmanifest","./manifest-link.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png","./firebase-config.js"];
+/* Start vom Gerät: Die App (Startseite und eigene Dateien) kommt sofort aus dem Speicher, die neue Fassung wird im Hintergrund geholt.
+   Eine neue Fassung gilt erst, wenn alles vollständig da ist und zusammenpasst (gleiche Kennung in index.html und web.js, siehe build_web.py); die offene App
+   bekommt dann Bescheid (u13neu) und zeigt einen kleinen Hinweis. Sonst gilt sie beim nächsten Öffnen.
+   Daten laufen über Firestore (eigene Offline-Speicherung). Die Firebase-Bausteine (gstatic) werden mitgespeichert; ihre Version muss zu web.js passen. */
+const V="u13-v6",APP=["index.html","web.js","firebase-config.js"],REST=["manifest.webmanifest","manifest-link.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 const SDK="https://www.gstatic.com/firebasejs/10.14.1/",SDKF=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"].map((f)=>SDK+f);
+const U=(f)=>new URL(f,self.registration.scope).href,NAME=(u)=>{const s=self.registration.scope,p=u.origin+u.pathname;return p===s?"index.html":p.startsWith(s)?p.slice(s.length):""};
+const holen=(f,cache)=>fetch(new Request(U(f),{cache})).then((r)=>{if(!r.ok)throw new Error(f+" "+r.status);return r});
 const keep=(c,r)=>fetch(r).then((res)=>{if(res.ok||res.type==="opaque")return c.put(r,res)}).catch(()=>{});
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all([c.addAll(FILES).catch(()=>{}),...SDKF.map((u)=>keep(c,new Request(u,{mode:"no-cors"})))])).then(()=>self.skipWaiting()))});
+const kennung=(t)=>(t.match(/data-v="([0-9a-f]+)"/)||[])[1]||"";
+/* Neue Fassung holen. Übernommen wird nur alles zusammen. */
+async function appHolen(cache){const c=await caches.open(V),R=await Promise.all(APP.map((f)=>holen(f,cache))),t=await R[0].clone().text(),w=await R[1].clone().text(),k=kennung(t);
+  if(k&&w.indexOf("/*v:"+k+"*/")<0)throw new Error("passt nicht zusammen");   /* gerade wird hochgeladen: später noch einmal */
+  await Promise.all(APP.map((f,i)=>c.put(U(f),R[i])))}
+let lauf=null,zuletzt=0;
+const nachsehen=()=>{if(lauf)return lauf;if(Date.now()-zuletzt<2e4)return Promise.resolve();return lauf=appHolen("no-cache").catch(()=>{}).then(()=>{zuletzt=Date.now();lauf=null})};
+const stand=async()=>{const r=await caches.match(U("index.html"));return r?kennung(await r.text()):""};
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all([appHolen("reload"),...REST.map((f)=>holen(f,"reload").then((r)=>c.put(U(f),r)).catch(()=>{})),...SDKF.map((u)=>keep(c,new Request(u,{mode:"no-cors"})))])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+/* Die Seite fragt mit ihrer Kennung nach (nach dem Start und beim Zurückkehren) */
+self.addEventListener("message",e=>{const d=e.data||{};if(d.u13check==null||!e.source)return;e.waitUntil(nachsehen().then(stand).then((k)=>{if(k&&d.u13check&&k!==d.u13check)e.source.postMessage({u13neu:k})}))});
 self.addEventListener("fetch",e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=="GET")return;
@@ -13,7 +27,12 @@ self.addEventListener("fetch",e=>{
   if(u.hostname==="firestore.googleapis.com"&&/\/documents\/pub\/[^/]+$/.test(u.pathname)){  // Link-Inhalte (verschlüsselt): zuerst Netz, ohne Netz der letzte Stand
     e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>res.ok?x.put(r,c):res.status===404?x.delete(r):0).catch(()=>{});return res}).catch(()=>caches.match(r).then(m=>m||Promise.reject(new Error("offline")))));return}
   if(u.origin!==location.origin)return;                                     // andere Firebase/Google-Anfragen nie anfassen
-  e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{});return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("./index.html"))));
+  const n=NAME(u);
+  if(APP.includes(n)||REST.includes(n)){                                    // eigene Dateien: sofort vom Gerät
+    e.respondWith(caches.match(U(n)).then(m=>m||fetch(r)));
+    if(n==="index.html")e.waitUntil(new Promise(f=>setTimeout(f,5000)).then(nachsehen));   // auch wenn die Seite selbst nicht nachfragt
+    return}
+  e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{})}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match(U("index.html")))));   // Kurzlinks und alles andere: zuerst Netz
 });
 /* Benachrichtigungen (vom Zeitplan bei GitHub): t Titel, b Text, u Adresse beim Antippen (Links: ./?link setzt den gemerkten Link wieder ein) */
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={b:e.data?e.data.text():""}}
