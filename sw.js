@@ -2,7 +2,7 @@
    Eine neue Fassung gilt erst, wenn alles vollständig da ist und zusammenpasst (gleiche Kennung in index.html und web.js, siehe build_web.py); die offene App
    bekommt dann Bescheid (u13neu) und zeigt einen kleinen Hinweis. Sonst gilt sie beim nächsten Öffnen.
    Daten laufen über Firestore (eigene Offline-Speicherung). Die Firebase-Bausteine (gstatic) werden mitgespeichert; ihre Version muss zu web.js passen. */
-const V="u13-v6",APP=["index.html","web.js","firebase-config.js"],REST=["manifest.webmanifest","manifest-link.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+const V="u13-v6",APP=["index.html","web.js","firebase-config.js"],REST=["manifest.webmanifest","manifest-link.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
 const SDK="https://www.gstatic.com/firebasejs/10.14.1/",SDKF=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"].map((f)=>SDK+f);
 const U=(f)=>new URL(f,self.registration.scope).href,NAME=(u)=>{const s=self.registration.scope,p=u.origin+u.pathname;return p===s?"index.html":p.startsWith(s)?p.slice(s.length):""};
 const holen=(f,cache)=>fetch(new Request(U(f),{cache})).then((r)=>{if(!r.ok)throw new Error(f+" "+r.status);return r});

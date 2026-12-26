@@ -6,7 +6,6 @@
 if(window.__WEBINIT)return;window.__WEBINIT=true;
 const CFG=window.U13_FIREBASE||{};
 /* Vereinsname für die Anmeldeseite: zuletzt in der App gesehen (Einstellungen › Mannschaft › Verein) */
-const nmWeb=()=>{let k="";try{const c=JSON.parse(localStorage.getItem("u13nm")||"null");k=(c&&c.k)||""}catch(e){}if(!k)try{k=vKurz()}catch(e){}return String(k||"TuS Haltern").replace(/[<>&"]/g,"")};
 const SDK=(CFG.sdkBase||"https://www.gstatic.com/firebasejs/10.14.1/");   /* Version auch in sw.js anpassen (Offline-Start) */
 const XIDS=["plan","demo","demosp"];
 window.__WEB=true;
@@ -141,58 +140,147 @@ async function wipeLocal(){
 async function signOutClean(){try{await auth.signOut()}catch(e){}await wipeLocal();location.reload()}
 
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error("Konnte "+src+" nicht laden"));document.head.appendChild(s)})}
-const CSS='#u13login{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg,#f4f5f7);color:var(--tx,#1c1f24);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:auto}'
-+'#u13login .lc{width:100%;max-width:400px;background:var(--card,#fff);border:1px solid var(--ln,#e5e7eb);border-radius:16px;padding:22px 20px;box-shadow:0 8px 30px rgba(0,0,0,.08)}'
-+'#u13login h1{font-size:20px;margin:0 0 2px}#u13login .sb{display:block;height:auto;overflow:visible;border-radius:0;color:var(--mu,#6b7280);font-size:13px;margin:0 0 16px}'   /* .sb ist in der App ein Balken (feste Höhe) – hier normaler Text */
-+'#u13login input{width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;font:inherit;color:var(--tx,#1c1f24);background:var(--card,#fff);border:1px solid var(--ln,#d0d5dd);border-radius:10px}'
-+'#u13login button{width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 8px;font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--ln,#d0d5dd);background:var(--card,#fff);color:var(--tx,#1c1f24);cursor:pointer}'
-+'#u13login button.pr{background:var(--ac,#2563eb);border-color:var(--ac,#2563eb);color:#fff}#u13login button:disabled{opacity:.55;cursor:default}'
-+'#u13login .ln{background:none;border:0;color:var(--ac,#2563eb);font-weight:500;padding:4px 0;margin:0;width:auto;display:inline-block}'
-+'#u13login .ms{min-height:20px;font-size:13px;margin:4px 0 10px}#u13login .ms.er{color:var(--r,#d64545)}#u13login .ms.ok{color:var(--g,#22a06b)}'
-+'#u13login .or{display:flex;align-items:center;gap:10px;color:var(--mu,#6b7280);font-size:12px;margin:10px 0}#u13login .or:before,#u13login .or:after{content:"";flex:1;border-top:1px solid var(--ln,#e5e7eb)}'
+/* ===== Anmeldefenster (beide Apps) =====
+   build_web.py setzt diese Datei in web.js an der Stelle ANMELDEN ein. Hier liegen das Aussehen (Spielfeld in den App-Farben) und alle Wege:
+   Start (zwei Knöpfe) → mit Google | mit E-Mail (Anmelden, neues Passwort) | Konto anlegen (Passwort zweimal).
+   overlay() benutzen auch die Hinweise danach (Bestätigen, Nicht freigegeben, „Wer bist du?“ …). */
+const anD="--e:#FF7373;--fl:#30343c;--rd:#2C2F36;--zg:1.45";
+const CSS='#u13login{position:fixed;inset:0;z-index:9999;overflow:auto;overscroll-behavior:contain;background:var(--bg,#F2F5FA);color:var(--tx,#000);font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--e:#D61F1F;--fl:#CBD5E5;--rd:#C9D1DE;--p:var(--ac,#004AAD);--k:var(--bt,var(--ac,#004AAD));--f:var(--card,#fff);--m:var(--mu,#596273);--l:var(--ln,#DDE3EE)}'
++'@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #u13login{'+anD+'}}html[data-theme="dark"] #u13login{'+anD+'}'
++'#u13login *{box-sizing:border-box}#u13login [hidden]{display:none!important}'
++'#u13login .lc{position:relative;display:flex;flex-direction:column;width:100%;max-width:390px;min-height:100%;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}'
++'#u13login h1{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.03em;margin:0;color:inherit;overflow-wrap:anywhere}'
++'#u13login .lgz{display:block;width:var(--w,52px);height:var(--w,52px);flex:none;border-radius:23%;background:#000;transform:scale(var(--zg,1))}'
++'#u13login .mk{display:flex;align-items:center;gap:14px;margin:0 0 24px}#u13login .mk h1{flex:1;min-width:0}'
+/* Knöpfe und Felder */
++'#u13login button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin:0 0 12px;padding:8px 16px;font:inherit;font-size:17px;font-weight:600;line-height:1.25;border-radius:16px;border:0;box-shadow:inset 0 0 0 1px var(--l);background:var(--f);color:inherit;cursor:pointer}'
++'#u13login button.pr{background:var(--p);color:#fff;box-shadow:none}#u13login button:disabled,#u13login button.aus{opacity:.45;cursor:default}'
++'#u13login button.ln{display:inline-flex;width:auto;min-height:44px;margin:0;padding:0 2px;background:none;box-shadow:none;color:var(--k);font-size:16px}#u13login button.li{width:100%}'
++'#u13login :is(button,input):focus-visible{outline:2px solid var(--p);outline-offset:2px}'
++'#u13login input{width:100%;min-height:54px;margin:0 0 12px;padding:10px 16px;font:inherit;font-size:17px;color:inherit;background:var(--f);border:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--l)}'
++'#u13login .sb{display:block;height:auto;max-height:none;overflow:visible;border-radius:0;background:none;border:0;padding:0;color:var(--m);font-size:15px;line-height:1.45;margin:0 0 16px}'   /* .sb ist in der App ein Balken (feste Höhe), hier normaler Text */
++'#u13login .ms{min-height:22px;font-size:15px;font-weight:500;margin:4px 2px 10px}#u13login.an .ms:empty{min-height:0;margin:0}#u13login .ms.er{color:var(--e)}#u13login .ms.ok{color:var(--g,#22A06B)}'
+/* Anmelden: Felder mit Beschriftung im Feld */
++'#u13login .an-kz{display:flex;margin:0 0 12px -14px}#u13login .an-kz button{width:48px;min-height:48px;margin:0;padding:0;background:none;box-shadow:none}'
++'#u13login .fe{position:relative;margin:0 0 12px}#u13login .fe label{position:absolute;left:16px;top:9px;font-size:13px;line-height:1.4;color:var(--m);pointer-events:none}'
++'#u13login .fe input{height:60px;margin:0;padding:24px 16px 6px;font-weight:500}#u13login .fe.au input{padding-right:56px}#u13login .fe input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--p)}#u13login .fe.er input{box-shadow:inset 0 0 0 2px var(--e)}'
++'#u13login .fx{margin:7px 2px 0;color:var(--e);font-size:15px;font-weight:500}#u13login .fx:empty{display:none}#u13login #lf.im{margin:-6px 0 6px 2px;padding:0}'
++'#u13login button.auge{position:absolute;right:4px;top:6px;width:48px;min-height:48px;margin:0;padding:0;background:none;box-shadow:none;color:var(--m)}#u13login .hak{position:absolute;right:17px;top:18px;color:#22A06B}'
++'#u13login .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0 2px 14px;font-size:16px;font-weight:500;cursor:pointer}'
++'#u13login .sw input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:50px;height:30px;min-height:0;margin:0;padding:0;border-radius:15px;background:#8A93A3;box-shadow:none;cursor:pointer;transition:background .15s}#u13login .sw input:after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}#u13login .sw input:checked{background:var(--p)}#u13login .sw input:checked:after{transform:translateX(20px)}@media(prefers-reduced-motion:reduce){#u13login .sw input,#u13login .sw input:after{transition:none}}'
+/* Start: Zeichen im Anstoßkreis, unten die Knöpfe */
++'#u13login.start .lc{max-width:none;overflow:hidden;align-items:center}#u13login.start .kf{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(56px,20vh,172px) 0 32px;text-align:center}'
++'#u13login.start .lz{position:relative;--w:132px;display:grid;place-items:center}#u13login.start .lz:before{content:"";position:absolute;width:236px;height:236px;border-radius:50%;border:2px solid var(--fl);background:var(--bg,#F2F5FA);z-index:1}#u13login.start .lgz,#u13login.start h1,#u13login.start .un{position:relative;z-index:2}'
++'#u13login.start h1{font-size:32px;margin:76px 0 0}#u13login.start .un{width:100%;max-width:342px}'
++'#u13login .lz .tb{display:none}'
++'#u13login .feld,#u13login .feldq{display:none;color:var(--fl);pointer-events:none}#u13login.start .lz .feld{display:block;position:absolute;left:50%;top:50%;height:max(118vh,160vw);width:auto;max-width:none;transform:translate(-50%,-50%)}'
++'#u13login .un button:not(.ln){justify-content:flex-start;gap:14px;padding:8px 14px 8px 20px}#u13login .un .tl{flex:1;text-align:left}#u13login .un svg{flex:none}#u13login button.go{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px var(--rd)}'
++'#u13login .chz{font-size:14px;font-weight:600;line-height:30px;padding:0 12px;border-radius:15px;background:#E6EEFA;color:#004AAD}#u13login .pr .chz{background:#ffffff2e;color:#fff}'
++'@media(max-width:699px) and (max-height:640px){#u13login.start .lz{--w:96px}#u13login.start .lz:before{width:170px;height:170px}#u13login.start .kf{padding:44px 0 20px}#u13login.start h1{font-size:28px;margin-top:50px}}'
+/* Tablet und Computer: alles in der Mitte, dahinter das Spielfeld mit großem Anstoßkreis */
++'@media(min-width:700px){#u13login .lc,#u13login.start .lc{max-width:400px;justify-content:center;padding-left:0;padding-right:0;overflow:visible}#u13login.start .kf{flex:none;padding:0 0 34px}#u13login.start .lz{--w:124px}#u13login.start .lz:before,#u13login.start .lz .feld{display:none}#u13login.start h1{margin-top:22px}#u13login.start .un{max-width:none}'
++'#u13login:not(.an) .lc{min-height:0;max-width:460px;margin:max(24px,8vh) auto;padding:32px;background:var(--f);border-radius:28px;box-shadow:inset 0 0 0 1px var(--l)}#u13login:not(.an) :is(input,button:not(.pr,.ln)){background:var(--bg,#F2F5FA)}}'
++'@media(min-width:700px) and (min-height:760px){#u13login.an{background-image:radial-gradient(circle at 50% 50%,var(--bg,#F2F5FA) 348px,var(--fl) 349px,var(--fl) 350px,transparent 351px)}#u13login.an>.feldq{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0}#u13login.an>.kreis{position:fixed;left:50%;top:50%;width:700px;height:700px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--fl);background:var(--bg,#F2F5FA)}#u13login.an .lc{z-index:1}}'
++'@media(min-width:700px) and (min-height:760px) and (orientation:portrait){#u13login.an>.feldq{display:none}#u13login.an>.feld{display:block;position:fixed;inset:0;width:100%;height:100%}}'
++'@media(max-width:359px){#u13login .un button:not(.ln){font-size:16px;gap:10px;padding:8px 10px 8px 14px}}'
 +'#u13out{margin-left:10px;font:inherit;font-size:13px;padding:3px 9px;border-radius:8px;border:1px solid var(--ln,#e5e7eb);background:var(--card,#fff);color:var(--tx,#1c1f24);cursor:pointer;vertical-align:middle}';
-const ERR={"auth/invalid-credential":"E-Mail oder Passwort stimmt nicht.","auth/wrong-password":"E-Mail oder Passwort stimmt nicht.","auth/user-not-found":"E-Mail oder Passwort stimmt nicht.","auth/invalid-email":"Diese E-Mail-Adresse ist ungültig.","auth/email-already-in-use":"Zu dieser E-Mail gibt es schon ein Konto. Bitte anmelden.","auth/weak-password":"Das Passwort ist zu schwach (mindestens 10 Zeichen, am besten mehrere Wörter).","auth/too-many-requests":"Zu viele Versuche. Bitte kurz warten und erneut versuchen.","auth/network-request-failed":"Keine Verbindung zum Server.","auth/popup-closed-by-user":"Die Anmeldung wurde abgebrochen.","auth/cancelled-popup-request":"Die Anmeldung wurde abgebrochen.","auth/unauthorized-domain":"Diese Internetadresse ist in Firebase noch nicht freigegeben (Authentication → Einstellungen → Autorisierte Domains).","auth/operation-not-allowed":"Diese Anmeldeart ist in Firebase noch nicht eingeschaltet.","auth/missing-password":"Bitte ein Passwort eingeben.","auth/missing-email":"Bitte eine E-Mail-Adresse eingeben."};
+const ERR={"auth/invalid-credential":"E-Mail oder Passwort stimmt nicht.","auth/wrong-password":"E-Mail oder Passwort stimmt nicht.","auth/invalid-login-credentials":"E-Mail oder Passwort stimmt nicht.","auth/user-not-found":"E-Mail oder Passwort stimmt nicht.","auth/invalid-email":"Diese E-Mail-Adresse ist ungültig.","auth/email-already-in-use":"Zu dieser E-Mail gibt es schon ein Konto. Bitte anmelden.","auth/weak-password":"Das Passwort ist zu schwach (mindestens 10 Zeichen, am besten mehrere Wörter).","auth/too-many-requests":"Zu viele Versuche. Bitte kurz warten und erneut versuchen.","auth/network-request-failed":"Keine Verbindung zum Server.","auth/popup-closed-by-user":"Die Anmeldung wurde abgebrochen.","auth/cancelled-popup-request":"Die Anmeldung wurde abgebrochen.","auth/unauthorized-domain":"Diese Internetadresse ist in Firebase noch nicht freigegeben (Authentication → Einstellungen → Autorisierte Domains).","auth/operation-not-allowed":"Diese Anmeldeart ist in Firebase noch nicht eingeschaltet.","auth/missing-password":"Bitte das Passwort eintragen.","auth/missing-email":"Bitte die E-Mail-Adresse eintragen."};
 const errTxt=(e)=>ERR[e&&e.code]||("Das hat nicht geklappt"+(e&&(e.code||e.message)?" ("+(e.code||e.message)+")":"")+".");
-let ov=null,OVSUB="Nur für das Trainerteam",LINTRO="";
-function overlay(html){
+/* Zeichen der App (Nummer 8) und Name: bewusst ohne Verein und Altersklasse, damit jede Mannschaft die App nutzen kann */
+const anLogo='<svg class="lgz" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M48 20a24 24 0 0 0 0 48zM52 32a24 24 0 0 1 0 48z"/></svg>',anName=()=>"Teamzentrale";
+const anSvg=(p,g,w)=>'<svg viewBox="0 0 24 24" width="'+g+'" height="'+g+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const anG='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>';
+const anFeld='<svg class="feld" viewBox="0 0 680 1050" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 20H660V1030H20zM20 525H660M138 20V185H542V20M248 20V75H432V20M267 185a92 92 0 0 0 146 0"/><path class="tb" d="M138 1030V865H542V1030M248 1030V975H432V1030M267 865a92 92 0 0 1 146 0"/></svg>';
+const anFeldq='<svg class="feldq" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M28 28H1412V872H28zM720 28V872M28 200H238V700H28M28 330H98V570H28M1412 200H1202V700H1412M1412 330H1342V570H1412M238 372a110 110 0 0 1 0 156M1202 372a110 110 0 0 0 0 156"/></svg>';
+let ov=null;
+/* art: "" = Hinweis mit Kopf (Zeichen und Name), "an" = Anmeldeseite, "an start" = erste Seite */
+function overlay(html,art){
+  document.documentElement.classList.remove("laedt");
   if(!document.getElementById("u13css")){const st=document.createElement("style");st.id="u13css";st.textContent=CSS;document.head.appendChild(st)}
   if(!ov){ov=document.createElement("div");ov.id="u13login";(document.body||document.documentElement).appendChild(ov)}
-  document.documentElement.classList.remove("laedt");
-  ov.innerHTML='<div class="lc"><h1>'+nmWeb()+' · Teamzentrale</h1><p class="sb">'+OVSUB+'</p>'+html+"</div>";return ov;
+  ov.className=art||"";
+  ov.innerHTML=(art?anFeld+anFeldq+'<div class="kreis"></div>':"")+'<div class="lc">'+(art?"":'<div class="mk"><h1>'+anName()+'</h1>'+anLogo+'</div>')+html+"</div>";ov.scrollTop=0;return ov;
 }
 const hideOverlay=()=>{if(ov){ov.remove();ov=null}};
-function showSetup(){overlay('<div class="ms er" style="font-size:15px">Die Verbindung zu Firebase ist noch nicht eingerichtet.</div><p class="sb">Bitte die Datei <b>firebase-config.js</b> mit den Werten aus dem Firebase-Projekt ausfüllen (siehe Anleitung) und die Dateien erneut hochladen.</p>')}
+function showSetup(){overlay('<div class="ms er">Die Verbindung zu Firebase ist noch nicht eingerichtet.</div><p class="sb">Bitte die Datei <b>firebase-config.js</b> mit den Werten aus dem Firebase-Projekt ausfüllen (siehe Anleitung) und die Dateien erneut hochladen.</p>')}
 function showDenied(email){
-  const o=overlay('<div class="ms er" style="font-size:15px">Dieses Konto ist nicht freigegeben.</div><p class="sb">Angemeldet als <b>'+E(email)+'</b>. Zugriff haben nur Personen, die der Besitzer unter Einstellungen → Mannschaft → „Zugang zur App“ freigegeben hat.</p><p class="sb">Spieler und Eltern: Bitte öffnet den Link, den ihr vom Trainer bekommen habt.</p><button id="u13so">Abmelden</button>');
+  const o=overlay('<div class="ms er">Dieses Konto ist nicht freigegeben.</div><p class="sb">Angemeldet als <b>'+E(email)+'</b>. Zugriff haben nur Personen, die der Besitzer unter Einstellungen → Mannschaft → „Zugang zur App“ freigegeben hat.</p><p class="sb">Spieler und Eltern: Bitte öffnet den Link, den ihr vom Trainer bekommen habt.</p><button id="u13so">Abmelden</button>');
   o.querySelector("#u13so").onclick=()=>signOutClean();
 }
 function showVerify(user){
   return new Promise((res)=>{
-    const o=overlay('<p>Bitte die E-Mail-Adresse <b>'+E(user.email)+'</b> bestätigen. Wir haben dir dazu eine Nachricht geschickt (auch im Spam-Ordner nachsehen).</p><div class="ms" id="vm"></div><button class="pr" id="vok">Ich habe bestätigt</button><button id="vre">Nachricht noch einmal senden</button><button class="ln" id="vso">Abmelden</button>'),m=o.querySelector("#vm");
-    o.querySelector("#vok").onclick=async()=>{try{await user.reload();if(auth.currentUser&&auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);res()}else{m.className="ms er";m.textContent="Noch nicht bestätigt. Bitte zuerst auf den Link in der E-Mail klicken."}}catch(e){m.className="ms er";m.textContent=errTxt(e)}};
+    const o=overlay('<p style="margin:0 0 16px">Bitte die E-Mail-Adresse <b>'+E(user.email)+'</b> bestätigen. Wir haben dir dazu eine Nachricht geschickt (auch im Spam-Ordner nachsehen).</p><div class="ms" id="vm" role="alert"></div><button class="pr" id="vok">Ich habe bestätigt</button><button id="vre">Nachricht noch einmal senden</button><button class="ln li" id="vso">Abmelden</button>'),m=o.querySelector("#vm");
+    o.querySelector("#vok").onclick=async()=>{try{await user.reload();if(auth.currentUser&&auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);m.className="ms ok";m.textContent="Bestätigt. Einen Moment …";o.querySelectorAll("button").forEach((x)=>{x.disabled=true});res()}else{m.className="ms er";m.textContent="Noch nicht bestätigt. Bitte zuerst auf den Link in der E-Mail klicken."}}catch(e){m.className="ms er";m.textContent=errTxt(e)}};
     o.querySelector("#vre").onclick=async()=>{try{await user.sendEmailVerification();m.className="ms ok";m.textContent="Gesendet."}catch(e){m.className="ms er";m.textContent=errTxt(e)}};
     o.querySelector("#vso").onclick=()=>signOutClean();
   });
 }
+/* „Angemeldet bleiben“ aus = Gemeinsames Gerät (u13shared), siehe SHARED. „Zuletzt“ (u13letzt: google | mail) merkt sich das Gerät nur, wenn man angemeldet bleibt; ein Name oder eine Adresse wird nie gemerkt */
+const anLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null};
+const anGeteilt=()=>anLs("u13shared")==="1";
 function showLogin(){
   return new Promise((res)=>{
-    const o=overlay(LINTRO+'<button class="pr" id="lgoo">Mit Google anmelden</button><div class="or">oder mit E-Mail</div><input id="le" type="email" autocomplete="username" placeholder="E-Mail" inputmode="email"><input id="lp" type="password" autocomplete="current-password" placeholder="Passwort"><label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px;font-size:12.5px"><input type="checkbox" id="lsh" style="width:auto;margin:3px 0 0"><span>Gemeinsames Gerät (Schule, Verein, fremdes Gerät): nichts auf diesem Gerät speichern</span></label><div class="ms" id="lm"></div><button class="pr" id="li">Anmelden</button><button id="lr">Konto anlegen</button><button class="ln" id="lf">Passwort vergessen?</button>'),m=o.querySelector("#lm"),em=o.querySelector("#le"),pw=o.querySelector("#lp");
-    const msg=(t,k)=>{m.className="ms"+(k?" "+k:"");m.textContent=t||""};
+    let o,mail="",weg="",arbeit=Promise.resolve(),drin=false;
+    const q=(s)=>o.querySelector(s);
+    const msg=(t,k)=>{const m=q("#lm");m.className="ms"+(k?" "+k:"");m.textContent=t||""};
     const busy=(b)=>o.querySelectorAll("button").forEach((x)=>{x.disabled=b});
-    const run=async(f)=>{busy(true);msg("");try{await f()}catch(e){msg(errTxt(e),"er")}busy(false)};
+    const run=(f)=>{const s=o.firstChild;busy(true);msg("");const p=(async()=>{try{await f()}catch(e){if(o.firstChild===s)fehler(e)}if(!drin)busy(false)})();arbeit=p;return p};
+    /* Fehler direkt am Feld (id des Eingabefelds), sonst über den Knöpfen */
+    const feld=(id,t)=>{const i=q(id),f=i.closest(".fe");f.classList.toggle("er",!!t);f.querySelector(".fx").textContent=t||"";i.setAttribute("aria-invalid",t?"true":"false");return i};
+    const fehler=(e)=>{const c=String(e&&e.code||""),wo=/invalid-email|missing-email|already-in-use/.test(c)?"#le":/credential|password|user-not-found/.test(c)?"#lp":"";
+      if(wo&&o.querySelector(wo)){feld(wo,errTxt(e));if(/credential|wrong-password|user-not-found/.test(c))pwNeu(true);setTimeout(()=>{if(!drin)q(wo)&&q(wo).focus()},0)}else msg(errTxt(e),"er")};
+    /* „Passwort vergessen?“ steht unten; nach einem falschen Passwort rückt der Knopf als „Neues Passwort schicken“ direkt unter das Feld */
+    const pwNeu=(an)=>{const b=q("#lf");if(!b)return;b.classList.toggle("im",an);b.classList.toggle("li",!an);b.textContent=an?"Neues Passwort schicken":"Passwort vergessen?";if(an)q("#lp").closest(".fe").after(b);else q("form").append(b)};
+    const fe=(id,l,x,mehr)=>'<div class="fe'+(mehr?" au":"")+'"><label for="'+id+'">'+l+'</label><input id="'+id+'" '+x+' aria-describedby="'+id+'x">'+(mehr||"")+'<p class="fx" id="'+id+'x" role="alert"></p></div>';
+    const auge='<button type="button" class="auge" id="lsp" aria-pressed="false" aria-label="Passwort anzeigen">'+anSvg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="zu" d="M4 20 20 4" hidden/>',22,1.8)+'</button>';
+    const kopf=(t)=>'<div class="an-kz"><button type="button" id="anzu" aria-label="Zurück">'+anSvg('<path d="M15 5l-7 7 7 7"/>',24,2)+'</button></div><div class="mk"><h1>'+t+'</h1>'+anLogo+'</div>';
+    const adr=()=>fe("le","E-Mail",'type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200"');
+    const seite=(html,art)=>{o=overlay(html,art);const z=q("#anzu");if(z)z.onclick=()=>{mail=q("#le").value;start()};
+      const le=q("#le");if(le){le.value=mail;o.querySelectorAll(".fe input").forEach((i)=>i.addEventListener("input",()=>feld("#"+i.id,"")))}
+      const a=q("#lsp");if(a)a.onclick=()=>{const an=q("#lp").type==="password";o.querySelectorAll("#lp,#lp2").forEach((i)=>{i.type=an?"text":"password"});a.setAttribute("aria-pressed",String(an));a.setAttribute("aria-label",an?"Passwort verbergen":"Passwort anzeigen");a.querySelector(".zu").toggleAttribute("hidden",!an)};
+      if(le)(mail?q("#lp"):le).focus({preventScroll:true})};
     /* Google-Anmeldung nur als eigenes Fenster: In App-Fenstern (WhatsApp, Instagram …) geht das nicht, und der Umweg über eine Weiterleitung endet dort auf einer Fehlerseite („missing initial state“). Stattdessen erklären und den Link zum Kopieren anbieten */
     const inApp=()=>{const ua=navigator.userAgent||"";return/FBAN|FBAV|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|GSA\//i.test(ua)||(/iPhone|iPad|iPod/.test(ua)&&!/Safari\//.test(ua)&&navigator.standalone!==true)||/; wv\)/.test(ua)};
-    const gNo=()=>{m.className="ms er";const sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);m.innerHTML=(sa?"Die Anmeldung mit Google klappt in der App vom Startbildschirm nicht. Bitte melde dich oben mit E-Mail an. Oder öffne den Link in Safari oder Chrome.":"Die Anmeldung mit Google klappt in diesem Fenster nicht (z. B. in WhatsApp). Bitte öffne den Link in Safari oder Chrome. Oder melde dich oben mit E-Mail an.")+"<br><button type=\"button\" id=\"lgk\" style=\"margin-top:8px\">Link kopieren</button>";const k=m.querySelector("#lgk");k.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(location.href);ok=true}catch(e){}k.textContent=ok?"Kopiert. Jetzt Safari oder Chrome öffnen und oben einfügen.":location.href}};
-    o.querySelector("#lgoo").onclick=()=>run(async()=>{if(inApp()){gNo();return}const p=new fb.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup-blocked|operation-not-supported|web-storage-unsupported/.test(String(e.code))){gNo();return}throw e}});
-    o.querySelector("#li").onclick=()=>run(async()=>{await auth.signInWithEmailAndPassword(em.value.trim(),pw.value)});
-    o.querySelector("#lr").onclick=()=>run(async()=>{if(pw.value.length<10){msg("Bitte ein Passwort mit mindestens 10 Zeichen wählen (am besten mehrere Wörter).","er");return}const c=await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value);try{await c.user.sendEmailVerification()}catch(e){}});
-    o.querySelector("#lf").onclick=()=>run(async()=>{if(!em.value.trim()){msg("Bitte oben die E-Mail-Adresse eintragen.","er");return}await auth.sendPasswordResetEmail(em.value.trim());msg("Nachricht zum Zurücksetzen wurde gesendet.","ok")});
-    pw.addEventListener("keydown",(e)=>{if(e.key==="Enter")o.querySelector("#li").click()});
-    const sh=o.querySelector("#lsh");sh.checked=SHARED;sh.onchange=()=>{try{sh.checked?localStorage.setItem("u13shared","1"):localStorage.removeItem("u13shared")}catch(e){}location.reload()};
-    try{if(sessionStorage.getItem("u13expired")){sessionStorage.removeItem("u13expired");msg("Aus Sicherheitsgründen bitte neu anmelden.","ok")}}catch(e){}
-    const un=auth.onAuthStateChanged((u)=>{if(u){un();res()}});
+    const gNo=()=>{const m=q("#lm");m.className="ms er";const sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);m.innerHTML=(sa?"Die Anmeldung mit Google klappt in der App vom Startbildschirm nicht.":"Die Anmeldung mit Google klappt in diesem Fenster nicht (z. B. in WhatsApp).")+' Bitte melde dich mit E-Mail an. Oder öffne den Link in Safari oder Chrome.<button type="button" class="ln" id="lgk" style="display:flex">Link kopieren</button>';const k=m.querySelector("#lgk");k.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(location.href);ok=true}catch(e){}k.textContent=ok?"Kopiert. Jetzt Safari oder Chrome öffnen und oben einfügen.":location.href}};
+    const start=()=>{const z=anGeteilt()?"":anLs("u13letzt"),ch=(w)=>z===w?'<span class="chz">Zuletzt</span>':"";
+      seite('<div class="kf"><div class="lz">'+anFeld+anLogo+'</div><h1>'+anName()+'</h1></div><div class="un"><div class="ms" id="lm" role="alert"></div>'
+        +'<button type="button" class="go" id="lgoo">'+anG+'<span class="tl">Mit Google weiter</span>'+ch("google")+'</button>'+'<button type="button" class="pr" id="anma">'+anSvg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/>',22,2)+'<span class="tl">Mit E-Mail weiter</span>'+ch("mail")+'</button><button type="button" class="ln li" id="ankn">Neu hier? Konto anlegen</button>'+'</div>',"an start");
+      q("#lgoo").onclick=()=>run(async()=>{if(inApp()){gNo();return}weg="google";const p=new fb.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){weg="";if(e&&/popup-blocked|operation-not-supported|web-storage-unsupported/.test(String(e.code))){gNo();return}throw e}});
+      q("#anma").onclick=anmelden;q("#ankn").onclick=konto};
+    const anmelden=()=>{
+      seite(kopf("Anmelden")+'<form novalidate>'+adr()+fe("lp","Passwort",'type="password" autocomplete="current-password"',auge)
+        +'<label class="sw"><span>Angemeldet bleiben</span><input type="checkbox" role="switch" id="lsh"></label><div class="ms" id="lm" role="alert"></div><button class="pr" id="li">Anmelden</button><button type="button" class="ln li" id="lf">Passwort vergessen?</button></form>',"an");
+      q("form").onsubmit=(e)=>{e.preventDefault();mail=q("#le").value.trim();const pw=q("#lp").value;
+        if(!mail){feld("#le",ERR["auth/missing-email"]).focus();return}if(!pw){feld("#lp",ERR["auth/missing-password"]).focus();return}
+        feld("#le","");feld("#lp","");pwNeu(false);run(async()=>{weg="mail";try{await auth.signInWithEmailAndPassword(mail,pw)}catch(x){weg="";throw x}})};
+      q("#lf").onclick=()=>{mail=q("#le").value.trim();if(!mail){feld("#le",ERR["auth/missing-email"]).focus();return}
+        run(async()=>{try{await auth.sendPasswordResetEmail(mail)}catch(x){if(!/user-not-found/.test(String(x&&x.code)))throw x}feld("#lp","");pwNeu(false);msg("Die E-Mail für ein neues Passwort ist unterwegs. Schau auch im Spam-Ordner nach.","ok")})};
+      const sh=q("#lsh");sh.checked=!anGeteilt();
+      sh.onchange=()=>{anLs("u13shared",sh.checked?null:"1");if(!sh.checked)anLs("u13letzt",null);
+        try{const P=fb.auth.Auth.Persistence;auth.setPersistence(sh.checked?P.LOCAL:P.SESSION).catch(()=>{})}catch(e){}}};
+    const konto=()=>{
+      seite(kopf("Konto anlegen")+'<form novalidate>'+adr()+fe("lp","Passwort (mindestens 10 Zeichen)",'type="password" autocomplete="new-password"',auge)+fe("lp2","Passwort wiederholen",'type="password" autocomplete="new-password"','<span class="hak" hidden>'+anSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',24,2.6)+'</span>')
+        +'<div class="ms" id="lm" role="alert"></div><button class="pr aus" id="lr">Konto anlegen</button><button type="button" class="ln li" id="anhab">Ich habe schon ein Konto</button></form>',"an");
+      const p1=q("#lp"),p2=q("#lp2"),lang=()=>p1.value.length>=10,gleich=()=>!!p2.value&&p1.value===p2.value,UN="Die Passwörter sind nicht gleich.",KZ="Bitte mindestens 10 Zeichen, am besten mehrere Wörter.";
+      /* Beim Tippen: Haken, sobald beide gleich sind; der Fehler kommt erst, wenn der bisher getippte Anfang nicht mehr passt oder man das Feld verlässt */
+      const sehen=()=>{q(".hak").hidden=!(lang()&&gleich());q("#lr").classList.toggle("aus",!(q("#le").value.trim()&&lang()&&gleich()));feld("#lp2",p2.value&&p1.value.indexOf(p2.value)!==0?UN:"")};
+      [q("#le"),p1,p2].forEach((i)=>i.addEventListener("input",sehen));
+      const raus=(i,f)=>i.addEventListener("blur",()=>setTimeout(()=>{if(i.isConnected&&document.activeElement!==i)f()},250));   /* kurz warten: sonst rutscht der Knopf unter dem Finger weg */
+      raus(p1,()=>{if(p1.value&&!lang())feld("#lp",KZ)});raus(p2,()=>{if(p2.value&&!gleich())feld("#lp2",UN)});
+      q("#anhab").onclick=()=>{mail=q("#le").value;anmelden()};
+      q("form").onsubmit=(e)=>{e.preventDefault();mail=q("#le").value.trim();
+        if(!mail){feld("#le",ERR["auth/missing-email"]).focus();return}
+        if(!lang()){feld("#lp",p1.value?KZ:ERR["auth/missing-password"]).focus();return}
+        if(!gleich()){feld("#lp2",p2.value?UN:"Bitte das Passwort noch einmal eintragen.").focus();return}
+        const pw=p1.value;run(async()=>{weg="mail";let c;try{c=await auth.createUserWithEmailAndPassword(mail,pw)}catch(x){weg="";throw x}try{await c.user.sendEmailVerification()}catch(x){}})}};
+    start();
+    try{if(sessionStorage.getItem("u13expired")){sessionStorage.removeItem("u13expired");msg("Aus Sicherheitsgründen bitte neu anmelden.")}}catch(e){}
+    const un=auth.onAuthStateChanged((u)=>{if(!u||drin)return;drin=true;un();busy(true);if(weg)anLs("u13letzt",anGeteilt()?null:weg);
+      /* „Angemeldet bleiben“ umgestellt: Der Gerätespeicher ist schon anders gestartet. Einmal neu laden, die Anmeldung bleibt dabei erhalten */
+      if(anGeteilt()!==SHARED)arbeit.then(()=>location.reload());else res()});
   });
 }
+   /* Anmeldefenster (overlay, showLogin, showVerify …): web/anmelden.js im Gemeinsamen Kern, build_web.py setzt es hier ein */
 const needsVerify=(u)=>u&&!u.emailVerified&&(u.providerData||[]).every((p)=>p&&p.providerId==="password");
 function firstUser(){return new Promise((res)=>{const un=auth.onAuthStateChanged((u)=>{un();res(u)})})}
 
@@ -669,8 +757,6 @@ function kPick(btn){
   setTimeout(()=>document.addEventListener("click",function f(e){if(m.contains(e.target)||btn.contains(e.target))return;m.remove();btn.setAttribute("aria-expanded","false");document.removeEventListener("click",f)}),0);
 }
 async function kontoStart(){
-  OVSUB="Für Spieler und Eltern";
-  LINTRO='<p class="sb" style="font-size:14px;color:inherit;margin:0 0 12px">Melde dich an oder lege mit Google oder deiner E-Mail-Adresse ein Konto an. Das geht einmal, danach bleibst du auf diesem Gerät angemeldet.</p>';
   if(!cfgOk()){showSetup();return}
   /* Einladung merken: übersteht Anmeldung, Bestätigungs-E-Mail und Neuladen */
   const tk=H.match(/^#(sp|mt)\/([A-Za-z0-9_-]{16,80})$/);if(tk)kls.set("u13ktok",tk[1]+"/"+tk[2]);
@@ -859,4 +945,4 @@ if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.pro
   setInterval(tick,250);
   document.addEventListener("click",()=>{setTimeout(tick,60)},true);
 })();
-/*v:9de8f85a99bf*/
+/*v:ed4ccdf51993*/
