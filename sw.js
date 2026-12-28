@@ -25,7 +25,10 @@ self.addEventListener("fetch",e=>{
   if(r.url.startsWith("https://www.gstatic.com/firebasejs/")){              // feste Version: zuerst aus dem Speicher
     e.respondWith(caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{});return res})));return}
   if(u.hostname==="firestore.googleapis.com"&&/\/documents\/pub\/[^/]+$/.test(u.pathname)){  // Link-Inhalte (verschlüsselt): zuerst Netz, ohne Netz der letzte Stand
-    e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>res.ok?x.put(r,c):res.status===404?x.delete(r):0).catch(()=>{});return res}).catch(()=>caches.match(r).then(m=>m||Promise.reject(new Error("offline")))));return}
+    const netz=fetch(r).then(res=>{const c=res.clone(),w=caches.open(V).then(x=>res.ok||res.status===404?x.put(r,c):0).catch(()=>{});return w.then(()=>res)}),alt=()=>caches.match(r);
+    e.waitUntil(netz.catch(()=>{}));                                        // auch eine späte Antwort noch merken
+    e.respondWith(new Promise((ja,nein)=>{netz.then(ja,()=>alt().then(m=>m?ja(m):nein(new Error("offline")),nein));
+      setTimeout(()=>alt().then(m=>{if(m)ja(m)},()=>{}),4000)}));return}     // schlechtes Netz: nach 4 s der letzte Stand
   if(u.origin!==location.origin)return;                                     // andere Firebase/Google-Anfragen nie anfassen
   const n=NAME(u);
   if(APP.includes(n)||REST.includes(n)){                                    // eigene Dateien: sofort vom Gerät

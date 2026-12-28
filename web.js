@@ -68,7 +68,11 @@ function nativeSave(o){
 }
 
 /* ---------- Öffentliche Link-Fächer lesen (ohne Anmeldung, ohne Firebase-Bibliothek) ---------- */
+/* Allererstes Öffnen: der Gerätespeicher (sw.js) ist noch nicht aktiv. Sobald er läuft, die Fächer noch einmal holen, damit der Link ab dem zweiten Öffnen auch ohne Netz geht. */
+const gelesen=new Set();let ersteP=null;
+const erstMerken=()=>{const SW=navigator.serviceWorker;if(ersteP||!SW||!SW.addEventListener||SW.controller||VS)return;ersteP=1;SW.addEventListener("controllerchange",()=>{gelesen.forEach((id)=>{restDoc(id).catch(()=>{})})},{once:true})};
 async function restDoc(id){
+  gelesen.add(id);
   const url="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(CFG.projectId)+"/databases/(default)/documents/pub/"+encodeURIComponent(id)+"?key="+encodeURIComponent(CFG.apiKey);
   const r=await fetch(url);
   if(r.status===404)return null;
@@ -122,7 +126,8 @@ if(VS){const real=window.__vidNet,S={};window.__vidNet={
 window.__webFile=(fid)=>/^[0-9a-f]{24}$/.test(fid)?restBlob("f_"+fid):Promise.resolve(null);   /* Eigentraining: verschlüsselte Datei */
 window.__webSnap=async function(pid){
   if(!cfgOk())throw new Error("config");
-  const x=XIDS.indexOf(pid)>=0,b=await restBlob((x?"x_":"p_")+pid),bg=await restDoc("bg"),s={p:{},x:{}};
+  const x=XIDS.indexOf(pid)>=0,[b,bg]=await Promise.all([restBlob((x?"x_":"p_")+pid),restDoc("bg").catch(()=>null)]),s={p:{},x:{}};
+  erstMerken();
   if(b)(x?s.x:s.p)[pid]=b;
   if(bg)s.bg={L:bg.L||"",D:bg.D||"",i:bg.i||""};
   return s;
@@ -219,6 +224,7 @@ function showVerify(user){
 const anLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null};
 const anGeteilt=()=>anLs("u13shared")==="1";
 function showLogin(){
+  if(window.__googleVor)window.__googleVor();
   return new Promise((res)=>{
     let o,mail="",weg="",arbeit=Promise.resolve(),drin=false;
     const q=(s)=>o.querySelector(s);
@@ -282,7 +288,22 @@ function showLogin(){
 }
    /* Anmeldefenster (overlay, showLogin, showVerify …): web/anmelden.js im Gemeinsamen Kern, build_web.py setzt es hier ein */
 const needsVerify=(u)=>u&&!u.emailVerified&&(u.providerData||[]).every((p)=>p&&p.providerId==="password");
-function firstUser(){return new Promise((res)=>{const un=auth.onAuthStateChanged((u)=>{un();res(u)})})}
+/* Anmeldung beim Start nicht am Internet hängen lassen (28.12.): Firebase fragt vor dem ersten Bild nach, ob das Konto noch gilt (bis zu 60 s Wartezeit),
+   und lädt in Safari vorher noch ein unsichtbares Google-Fenster. Bei schlechtem Netz blieb die App deshalb bei „Verbinde …“ stehen.
+   Jetzt: nach 4 s geht es mit der gemerkten Anmeldung weiter (die Rechte prüft die Datenbank ohnehin), das Google-Fenster lädt erst mit dem Anmeldefenster. */
+let zaeh=false;   /* das Netz hat beim Start schon einmal nicht geantwortet: danach nicht jedes Mal wieder 4 s warten */
+function anmeldungSanft(){
+  const r=auth._delegate&&auth._delegate._popupRedirectResolver;
+  try{if(r)Object.defineProperty(r,"_shouldInitProactively",{value:false,configurable:true})}catch(e){}
+  window.__googleVor=()=>{window.__googleVor=null;try{if(r)Promise.resolve(r._initialize(auth._delegate)).catch(()=>{})}catch(e){}};
+  const f0=window.fetch,neu=function(u,o){
+    if(!/accounts:lookup|securetoken\./.test(String((u&&u.url)||u))||typeof AbortController==="undefined")return f0.apply(window,arguments);
+    const a=new AbortController(),t=setTimeout(()=>{zaeh=true;a.abort()},4000);return f0.call(window,u,{...o,signal:a.signal}).finally(()=>clearTimeout(t))};
+  window.fetch=neu;return()=>{if(window.fetch===neu)window.fetch=f0};
+}
+function firstUser(){const zurueck=anmeldungSanft();return new Promise((res)=>{const un=auth.onAuthStateChanged((u)=>{un();zurueck();res(u)})})}
+/* Lesen mit Rückfall: kommt nach 4 s nichts aus dem Netz, gilt der letzte Stand vom Gerät (sofern vorhanden) */
+const holNah=(ref)=>{const n=ref.get();n.catch(()=>{});return Promise.race([n,new Promise((res)=>setTimeout(()=>ref.get({source:"cache"}).then((s)=>{if(s.docs?!s.empty:s.exists){zaeh=true;res(s)}}).catch(()=>{}),zaeh?300:4000))])};
 
 /* ---------- Datenbank-Hülle: gleiche Aufrufe wie in der Artifact-Umgebung ---------- */
 const noWrite=()=>window.__ROLE==="lesen"||(window.__KPLAN&&!window.__KPLAN.edit)?Promise.reject({code:"permission-denied"}):null;
@@ -332,7 +353,7 @@ async function start(){
   wdStep="anmeldung";let u=await firstUser();
   if(!u){await showLogin();u=auth.currentUser}
   if(needsVerify(u)){try{await u.reload()}catch(e){}u=auth.currentUser;if(needsVerify(u)){await showVerify(u);u=auth.currentUser}}
-  if(schnell(u)){const co=lsG("u13role")!=="owner";wdStep="daten";addSignOut();window.__zugriffOk=true;window.__frisch=false;window.__fsFrueh=fs;setzeRolle(!co,"voll");pruefen(u,co);return wrap()}
+  if(schnell(u)){hideOverlay();const co=lsG("u13role")!=="owner";wdStep="daten";addSignOut();window.__zugriffOk=true;window.__frisch=false;window.__fsFrueh=fs;setzeRolle(!co,"voll");pruefen(u,co);return wrap()}
   /* Zugriffstest; bei leerer Datenbank ein Grundgerüst anlegen, damit die Sicherung eingespielt werden kann */
   wdStep="zugriff";
   try{
@@ -642,7 +663,7 @@ window.__webOwnerSnap=function(cb){
     Object.keys(raw).forEach((id)=>{if(id.indexOf("~")>=0)return;if(id.slice(0,2)==="a_"){s.a[id]={s:raw[id].s,w:raw[id].w,v:raw[id].v|0};return}if(id.slice(0,2)==="p_"){const b=join(id);if(b)s.p[id.slice(2)]=b}else if(id.slice(0,2)==="x_"){const b=join(id);if(b)s.x[id.slice(2)]=b}});
     window.__webSnapReady=true;cb(s);
   };
-  const later=()=>{clearTimeout(tm);tm=setTimeout(build,150)};
+  const later=()=>{clearTimeout(tm);tm=setTimeout(build,window.__lkLaeuft?1200:150)/* beim Veröffentlichen kommt jedes Fach einzeln zurück: einmal am Ende auswerten reicht */};
   /* Sparsam (13.11., wegen Videos): nicht die ganze Sammlung „pub“ beobachten (darin liegen alle Dateien), sondern nur die Link-Fächer laut linkmeta
      (je Fach ein Beobachter, damit „Inhalt beschädigt“ weiter auffällt) und die Kurzlink-Fächer einzeln. */
   const own={},al={},alU={},fhC={},ownU={};let bases=[];
@@ -672,7 +693,7 @@ const mkeyOf=(em)=>String(em||"").toLowerCase().replace(/[.]/g,"_").replace(/@/g
 const kEm=()=>(((auth&&auth.currentUser&&auth.currentUser.email)||"")+"").toLowerCase();
 const nm2=(s)=>String(s||"").trim().split(/\s+/).filter(Boolean).length>=2;
 const kls={get:(k)=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-async function myLinks(){try{const r=await fs.collection("kverkn").where("email","==",kEm()).get();return r.docs.map((d)=>({id:d.id,...d.data()}))}catch(e){return null}}
+async function myLinks(){try{const r=await holNah(fs.collection("kverkn").where("email","==",kEm()));if(r.empty&&r.metadata&&r.metadata.fromCache)return null;return r.docs.map((d)=>({id:d.id,...d.data()}))}catch(e){return null}}
 /* Neue Konto-Anfrage: Benachrichtigung an die Trainer (ohne Namen) */
 const kanfrPush=()=>{fs.doc("pushq/q"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({art:"kanfr",t:Date.now()}).catch(()=>{})};
 async function myAnfrage(){try{const s=await fs.doc("kanfr/"+mkeyOf(kEm())).get();return s.exists?s.data():null}catch(e){return null}}
@@ -764,6 +785,7 @@ async function kontoStart(){
   catch(e){overlay('<div class="ms er">Die Verbindung konnte nicht aufgebaut werden. Bitte die Internetverbindung prüfen und die Seite neu laden.</div>');return}
   fb=window.firebase;fb.initializeApp(CFG);auth=fb.auth();fs=fb.firestore();
   if(SHARED){try{await auth.setPersistence(fb.auth.Auth.Persistence.SESSION)}catch(e){}}
+  else try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}   /* ohne Netz: Verknüpfung und Schlüssel vom Gerät, wie in der Vereins-App */
   let u=await firstUser();
   if(!u){await showLogin();u=auth.currentUser}
   if(needsVerify(u)){try{await u.reload()}catch(e){}u=auth.currentUser;if(needsVerify(u)){await showVerify(u);u=auth.currentUser}}
@@ -787,7 +809,7 @@ async function kontoStart(){
     if(await myAnfrage()){kWait();return kMsg("Deine Anfrage wartet noch auf den Trainer.","Der Trainer prüft sie und schaltet dich frei. Sobald der Trainer dich freischaltet, geht es hier von allein weiter. Du kannst die Seite auch schließen und später wieder öffnen.")}
     return kMsg("Noch kein Spieler verknüpft.","Bitte öffne den Link, den du vom Trainer bekommen hast (Mannschaftslink oder Spielerlink).",1)}
   const want=kls.get("u13kpid"),cur=act.find((l)=>l.pid===want)||act[0];kls.set("u13kpid",cur.pid);
-  let key="";try{const s=await fs.doc("kkey/"+cur.pid).get();key=(s.exists&&s.data()&&s.data().k)||""}catch(e){key=""}
+  let key="";try{const s=await holNah(fs.doc("kkey/"+cur.pid));key=(s.exists&&s.data()&&s.data().k)||""}catch(e){key=""}
   if(!key){kWait();return kMsg("Gleich geht’s los.","Der Trainer hat die Ansicht für "+E(cur.pn||"deinen Spieler")+" noch nicht freigeschaltet. Sobald das passiert ist, geht es hier von allein weiter.")}
   /* Mannschaftslink mit „Beides“: nach der Freigabe kommt der Spieler als zweite Person ins Konto */
   if(kls.get("u13kzw")){if(cur.rolle==="eltern"&&!cur.zw&&cur.pn){try{await fs.doc("kverkn/"+cur.id).update({zw:String(cur.pn).slice(0,60)});cur.zw=String(cur.pn).slice(0,60)}catch(e){}}kls.set("u13kzw",null)}
@@ -945,4 +967,4 @@ if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.pro
   setInterval(tick,250);
   document.addEventListener("click",()=>{setTimeout(tick,60)},true);
 })();
-/*v:3e34e618f4b0*/
+/*v:6427665c4292*/
