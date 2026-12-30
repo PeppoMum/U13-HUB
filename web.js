@@ -637,7 +637,7 @@ async function publishSnap(snap){
   /* Alte Fächer aufräumen: die Liste vom letzten Mal steht in linkmeta (die ganze Sammlung nur beim ersten Mal lesen, sie enthält auch alle Dateien) */
   let prev=m0&&Array.isArray(m0.ids)?m0.ids:null;
   if(!prev)prev=(await fs.collection("pub").get()).docs.map((d)=>d.id);
-  for(const id of prev)if(!keep.has(id)&&id.slice(0,2)!=="a_")await fs.doc("pub/"+id).delete();
+  for(const id of prev)if(!keep.has(id)&&!/^(a|wg)_/.test(id))await fs.doc("pub/"+id).delete();
   await fs.doc("linkmeta/main").set({u:snap.u,k:snap.k||{},xk:snap.xk||{},fp:snap.fp||"",fa:snap.fa||"",fs:snap.fs||"",dzs:snap.dzs||"",ok:snap.ok?1:0,ff,ids:[...keep].filter((id)=>id!=="scout")});
 }
 /* Kurzlinks (Trainer): Passwort-Paket veröffentlichen/entfernen; das geheime Zeichen liegt nur für Trainer lesbar in „aliasauth“ */
@@ -961,4 +961,4 @@ if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.pro
   setInterval(tick,250);
   document.addEventListener("click",()=>{setTimeout(tick,60)},true);
 })();
-/*v:533120a05cf7*/
+/*v:8d6dca60619f*/
