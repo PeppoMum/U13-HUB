@@ -12,11 +12,12 @@ a:focus-visible{outline:3px solid #7fa3dc;outline-offset:3px}
 </style></head><body>
 <img src="icon-192.png" alt=""><a id="app" href="#">App öffnen</a><a id="web" href="./">Hier im Browser öffnen</a>
 <script>
-/* Zwischenseite vom iPhone-Widget zur App vom Home-Bildschirm. Aufruf: widget.html#k=<Pfad>&auf=<Termin>&x=<blatt|spiel> (handywidget.js erklärt den Weg). */
+/* Zwischenseite vom iPhone-Widget zur App vom Home-Bildschirm. Aufruf: widget.html#k=<Pfad>&auf=<Termin>&x=<blatt|spiel> (handywidget.js erklärt den Weg).
+   Der Kurzbefehl „Mannschaft“ auf dem iPhone öffnet die App (URLs öffnen: webapp://https://mannschaftscockpit.de). Direkt aus dem Browser lehnt das iPhone webapp:// ab. */
 (function(){
 "use strict";
 var d=document,P=new URLSearchParams(location.hash.slice(1)),k=P.get("k")||"",i=P.get("auf")||"",x=P.get("x")||"",
-  dir=location.pathname.replace(/[^/]*$/,""),app="webapp://"+location.origin+(dir==="/"?"":dir),
+  app="shortcuts://run-shortcut?name=Mannschaft",
   web="./"+(i?"?auf="+encodeURIComponent(i)+(x?"&x="+encodeURIComponent(x):""):"");
 if(!/^[0-9a-f]{64}$/.test(k))k="";
 d.getElementById("web").href=web;
