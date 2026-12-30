@@ -8,7 +8,6 @@ const CFG=window.U13_FIREBASE||{};
 /* Vereinsname für die Anmeldeseite: zuletzt in der App gesehen (Einstellungen › Mannschaft › Verein) */
 const SDK=(CFG.sdkBase||"https://www.gstatic.com/firebasejs/10.14.1/");   /* Version auch in sw.js anpassen (Offline-Start) */
 const XIDS=["plan","demo","demosp"];
-window.__WEB=true;
 window.__WEB_BASE=location.origin+location.pathname.replace(/index\.html$/,"");
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(IOS){const vp=document.querySelector('meta[name="viewport"]');if(vp&&!/maximum-scale/.test(vp.content))vp.content+=",maximum-scale=1"}   /* iPhone/iPad: kein Heranzoomen beim Tippen in Eingabefelder (z. B. Schwerpunkte); Zoomen mit zwei Fingern geht weiter */
@@ -589,7 +588,7 @@ const accDoc=(mail,v)=>{const m=/^pl:(.+):([lb])$/.exec(v),d={email:mail,rolle:v
 document.addEventListener("u13kplans",()=>{document.querySelectorAll("#u13accr,[data-acr]").forEach((s)=>{s.innerHTML=accOpt(s.value)})});
 function cards(){
   const put=()=>{
-    const m=document.getElementById("etp-m"),sv=document.getElementById("etp-s");if(!m||!sv){setTimeout(put,500);return}
+    const m=document.getElementById("etp-m");if(!m){setTimeout(put,500);return}
     if(!document.getElementById("u13acc")){
       const c=document.createElement("div");c.className="card";c.id="u13acc";
       c.innerHTML='<h3>Zugang zur App</h3><p class="note" style="margin-top:0">Wer die App nach der Anmeldung (Google oder E-Mail) öffnen darf. Du und Mathis sind fest eingetragen. Weitere Personen trägst du hier ein. Sie müssen sich mit genau dieser E-Mail-Adresse anmelden und sehen die Mannschafts- und Sicherungs-Einstellungen nicht.</p><p class="note"><b>Voller Zugriff:</b> sehen und ändern wie ein Co-Trainer. <b>Nur lesen:</b> alles ansehen, nichts ändern. <b>Nur Scouting:</b> sieht und bearbeitet nur den Kader (Beobachtungen, Eingang, Spieler), nicht die Mannschaft. <b>Nur Planung … ansehen / bearbeiten:</b> sieht nur diese eine Kaderplanung mit ihren Spielern (auch Beobachtungen und Notizen), sonst nichts.</p><div id="u13accl"></div><div class="bar" style="margin:8px 0 0"><input id="u13acce" type="email" placeholder="E-Mail-Adresse" autocomplete="off" style="flex:1;min-width:200px"><select id="u13accr" aria-label="Zugriff">'+accOpt("voll")+'</select><button class="btn" id="u13acca">Hinzufügen</button></div><div class="note" id="u13accm"></div>';
@@ -605,11 +604,6 @@ function cards(){
         if(ev.target.id==="u13acca"){const i=c.querySelector("#u13acce"),mail=i.value.trim().toLowerCase();
           if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(mail)){M.className="note warn";M.textContent="Bitte eine gültige E-Mail-Adresse eintragen.";return}
           try{await fs.doc("trainer/"+mail).set(accDoc(mail,c.querySelector("#u13accr").value));i.value="";M.className="note";M.textContent="Hinzugefügt. Die Person kann sich jetzt anmelden."}catch(e){M.className="note warn";M.textContent="Das konnte nicht gespeichert werden (nur der Besitzer darf das)."}}});
-    }
-    if(!document.getElementById("u13upd")){
-      const c=document.createElement("details");c.className="card";c.id="u13upd";
-      c.innerHTML='<summary style="cursor:pointer;font-weight:600">Weiteres</summary><h3 style="margin-top:12px">Update der App einspielen (GitHub)</h3><p class="note" style="margin-top:0">Nur nötig, wenn Claude dir eine neue ZIP-Datei gibt. Löschen musst du nichts: Gleichnamige Dateien werden beim Hochladen ersetzt.</p><ol style="margin:6px 0 6px 20px;padding:0"><li>Neue ZIP-Datei auf dem Computer entpacken.</li><li>Auf github.com das Repository öffnen → <b>Add file</b> → <b>Upload files</b>.</li><li>Alle Dateien aus dem entpackten Ordner in das Fenster ziehen (den <b>Inhalt</b>, nicht den Ordner selbst; <b>index.html</b> muss ganz oben im Repository liegen, nicht in einem Unterordner).</li><li>Unten <b>Commit changes</b> klicken.</li><li>1–3 Minuten warten (Reiter <b>Actions</b>: grüner Haken). Dann die App neu laden, am iPad und Handy gegebenenfalls zweimal.</li><li>Nur wenn Claude es ausdrücklich sagt: <b>firestore.rules</b> in Firebase unter Firestore → Regeln einfügen und <b>Veröffentlichen</b>.</li></ol><p class="note" style="margin-bottom:0">Deine Daten bleiben bei einem Update unverändert.</p>';
-      sv.appendChild(c);
     }
   };put();
 }
@@ -967,4 +961,4 @@ if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.pro
   setInterval(tick,250);
   document.addEventListener("click",()=>{setTimeout(tick,60)},true);
 })();
-/*v:2eb9bf4e7df7*/
+/*v:533120a05cf7*/
